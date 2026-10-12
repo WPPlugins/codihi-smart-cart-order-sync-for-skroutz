@@ -3,6 +3,10 @@
 Όλες οι σημαντικές αλλαγές στο έργο θα καταγράφονται σε αυτό το αρχείο.
 Η μορφοποίηση βασίζεται στο [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.1.9] - 2026-10-12
+### Άλλαξαν (Changed)
+- i18n: τα κείμενα που ήταν γραμμένα απευθείας στα ελληνικά έγιναν αγγλικά και μεταφράσιμα (text domain `codihi-smart-cart-order-sync-for-skroutz`): κουτί «Skroutz Marketplace» στην παραγγελία, φίλτρο λίστας παραγγελιών (All orders / Skroutz orders only), tooltip της στήλης, ειδοποίηση όταν είναι ενεργή η Pro, τίτλοι υπομενού. Οι ετικέτες καταστάσεων Skroutz (NEW, ACCEPTED…) μαζεύτηκαν στο `state_map()` με `_x( …, 'Skroutz order state' )`. Το εγχειρίδιο και το μενού «Codihi Plugins» κρατούν τον δικό τους διακόπτη ελληνικά/αγγλικά.
+
 ## [1.1.8] - 2026-10-12
 ### Διορθώθηκαν (Fixed)
 - **Οι νέες παραγγελίες Skroutz δεν μείωναν το απόθεμα κατά την άφιξή τους.** Το Skroutz δεν στέλνει ποτέ state `new` — μια νέα παραγγελία έρχεται ως `open` (βλ. https://developer.skroutz.gr/smart_cart/orders_webhook/). Το `apply_mapped_status()` δεν αναγνώριζε το `open` και επέστρεφε αμέσως, οπότε η παραγγελία έμενε «Εκκρεμεί πληρωμή», δεν εφαρμοζόταν το mapping του «New» και το απόθεμα μειωνόταν μόνο όταν ερχόταν το webhook `accepted`. Αν αυτό χανόταν, η παραγγελία έμενε μόνιμα χωρίς μείωση. Νέο `Codihi_Skroutz_Free_Webhook::normalize_state()` μετατρέπει το `open` σε `new` (και συγκεντρώνει το Last Mile fix `accepted` + `is_ready_for_dispatch` → `ready`). Ίδια διόρθωση με το Pro 1.4.6.

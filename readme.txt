@@ -3,7 +3,7 @@ Contributors: panosrekou
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.8
+Stable tag: 1.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: skroutz, woocommerce, marketplace, orders, webhook
@@ -65,6 +65,9 @@ When an administrator opens the "Codihi Plugins" overview page in wp-admin, the 
 This service is provided by Codihi: [Terms of Use](https://codihi.com/terms-and-conditions/), [Privacy Policy](https://codihi.com/privacy-policy/).
 
 == Changelog ==
+
+= 1.1.9 =
+* Changed: every text in the order box, the order-list column and filter, the admin menu and the Pro-active notice is now in English and translatable (some of it was hard-coded in Greek). Skroutz order states share one translatable list.
 
 = 1.1.8 =
 * Fixed: new Skroutz orders did not reduce stock on arrival. Skroutz sends new orders with the state "open", which the plugin did not recognise (it expected "new"), so the order stayed "Pending payment" and its stock was only reduced once it was accepted. "open" is now treated as "new": the "New" status mapping applies and stock is reduced immediately.

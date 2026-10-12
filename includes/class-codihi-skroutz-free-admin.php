@@ -81,31 +81,19 @@ class Codihi_Skroutz_Free_Admin {
 
         $is_skroutz = $order->get_meta( '_is_skroutz_order' );
         if ( $is_skroutz !== 'yes' ) {
-            echo '<p>' . esc_html__( 'Αυτή η παραγγελία δεν προέρχεται από το Skroutz.', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</p>';
+            echo '<p>' . esc_html__( 'This order did not come from Skroutz.', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</p>';
             return;
         }
 
         $skroutz_code = $order->get_meta( '_skroutz_order_code' );
         $state        = $order->get_meta( '_skroutz_order_state' );
 
-        $state_colors = array(
-            'new'        => array( 'icon' => 'dashicons-cart', 'color' => '#ffba00', 'label' => 'NEW / ΝΕΑ' ),
-            'placed'     => array( 'icon' => 'dashicons-cart', 'color' => '#ffba00', 'label' => 'PLACED / ΝΕΑ' ),
-            'open'       => array( 'icon' => 'dashicons-cart', 'color' => '#ffba00', 'label' => 'OPEN / ΝΕΑ' ),
-            'accepted'   => array( 'icon' => 'dashicons-yes-alt', 'color' => '#2271b1', 'label' => 'ACCEPTED' ),
-            'ready'      => array( 'icon' => 'dashicons-archive', 'color' => '#607d8b', 'label' => 'READY' ),
-            'dispatched' => array( 'icon' => 'dashicons-car', 'color' => '#00a32a', 'label' => 'DISPATCHED' ),
-            'delivered'  => array( 'icon' => 'dashicons-saved', 'color' => '#017019', 'label' => 'DELIVERED' ),
-            'rejected'   => array( 'icon' => 'dashicons-no', 'color' => '#d63638', 'label' => 'REJECTED' ),
-            'canceled'   => array( 'icon' => 'dashicons-dismiss', 'color' => '#d63638', 'label' => 'CANCELLED' ),
-            'cancelled'  => array( 'icon' => 'dashicons-dismiss', 'color' => '#d63638', 'label' => 'CANCELLED' ),
-            'expired'    => array( 'icon' => 'dashicons-clock', 'color' => '#d63638', 'label' => 'EXPIRED' ),
-        );
-
+        $state_colors = self::state_map();
         $state_key = strtolower($state);
         $s_data = isset( $state_colors[$state_key] ) ? $state_colors[$state_key] : array( 'icon' => 'dashicons-info', 'color' => '#777', 'label' => strtoupper($state) );
 
-        echo '<h4>Κωδικός Skroutz: <strong>' . esc_html( $skroutz_code ) . '</strong></h4>';
+        /* translators: %s: Skroutz order code */
+        echo '<h4>' . wp_kses( sprintf( __( 'Skroutz code: %s', 'codihi-smart-cart-order-sync-for-skroutz' ), '<strong>' . esc_html( $skroutz_code ) . '</strong>' ), array( 'strong' => array() ) ) . '</h4>';
         
         $skroutz_plus = $order->get_meta( '_skroutz_plus' );
         $store_pickup = $order->get_meta( '_skroutz_store_pickup' );
@@ -119,28 +107,50 @@ class Codihi_Skroutz_Free_Admin {
             echo '<span style="background: #e3000f; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">Skroutz Plus</span>';
         }
         if ( $store_pickup === 'yes' ) {
-            echo '<span style="background: #607d8b; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">🏬 Παραλαβή από Κατάστημα</span>';
+            echo '<span style="background: #607d8b; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">🏬 ' . esc_html__( 'Store pickup', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</span>';
         }
         if ( $express === 'yes' ) {
-            echo '<span style="background: #ffba00; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">🚀 Express Παράδοση</span>';
+            echo '<span style="background: #ffba00; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">🚀 ' . esc_html__( 'Express delivery', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</span>';
         }
         if ( $fbs === 'yes' ) {
             echo '<span style="background: #00a32a; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">📦 FBS</span>';
         }
         if ( $gift_wrap === 'yes' ) {
-            echo '<span style="background: #e91e63; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">🎁 Δώρο</span>';
+            echo '<span style="background: #e91e63; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">🎁 ' . esc_html__( 'Gift', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</span>';
         }
 
         echo '</div>';
 
-        echo '<p style="font-size:14px; margin-bottom: 5px;">Κατάσταση: <strong style="color:' . esc_attr($s_data['color']) . ';"><span class="dashicons ' . esc_attr($s_data['icon']) . '" style="margin-top:2px;"></span> ' . esc_html( $s_data['label'] ) . '</strong></p>';
+        echo '<p style="font-size:14px; margin-bottom: 5px;">' . esc_html__( 'Status:', 'codihi-smart-cart-order-sync-for-skroutz' ) . ' <strong style="color:' . esc_attr($s_data['color']) . ';"><span class="dashicons ' . esc_attr($s_data['icon']) . '" style="margin-top:2px;"></span> ' . esc_html( $s_data['label'] ) . '</strong></p>';
 
         $collection_point = $order->get_meta( '_skroutz_collection_point_address' );
         if ( $collection_point ) {
-            echo '<p style="font-size:13px; margin: 0 0 10px 0;"><span class="dashicons dashicons-location" style="color: #666; margin-right: 4px; vertical-align: middle;"></span><strong>Σημείο Παραλαβής:</strong><br><span style="display:inline-block; margin-top:2px;">' . esc_html($collection_point) . '</span></p>';
+            echo '<p style="font-size:13px; margin: 0 0 10px 0;"><span class="dashicons dashicons-location" style="color: #666; margin-right: 4px; vertical-align: middle;"></span><strong>' . esc_html__( 'Pickup point:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong><br><span style="display:inline-block; margin-top:2px;">' . esc_html($collection_point) . '</span></p>';
         }
         
-        echo '<p style="font-size:12px; color:#666; margin-top:15px; border-top:1px solid #eee; padding-top:10px;"><em>Η διαχείριση (αποδοχή, απόρριψη, vouchers) γίνεται από το Skroutz Merchants Panel στην Free έκδοση.</em></p>';
+        echo '<p style="font-size:12px; color:#666; margin-top:15px; border-top:1px solid #eee; padding-top:10px;"><em>' . esc_html__( 'In the Free version, the order is managed (accept, reject, vouchers) from the Skroutz Merchants Panel.', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</em></p>';
+    }
+
+    /**
+     * Icon, colour and translatable label for each Skroutz order state, shared by the order box
+     * and the order-list column.
+     */
+    private static function state_map() {
+        $new = _x( 'NEW', 'Skroutz order state', 'codihi-smart-cart-order-sync-for-skroutz' );
+        $cancelled = _x( 'CANCELLED', 'Skroutz order state', 'codihi-smart-cart-order-sync-for-skroutz' );
+        return array(
+            'new'        => array( 'icon' => 'dashicons-cart', 'color' => '#ffba00', 'label' => $new ),
+            'placed'     => array( 'icon' => 'dashicons-cart', 'color' => '#ffba00', 'label' => $new ),
+            'open'       => array( 'icon' => 'dashicons-cart', 'color' => '#ffba00', 'label' => $new ),
+            'accepted'   => array( 'icon' => 'dashicons-yes-alt', 'color' => '#2271b1', 'label' => _x( 'ACCEPTED', 'Skroutz order state', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
+            'ready'      => array( 'icon' => 'dashicons-archive', 'color' => '#607d8b', 'label' => _x( 'READY', 'Skroutz order state', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
+            'dispatched' => array( 'icon' => 'dashicons-car', 'color' => '#00a32a', 'label' => _x( 'DISPATCHED', 'Skroutz order state', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
+            'delivered'  => array( 'icon' => 'dashicons-saved', 'color' => '#017019', 'label' => _x( 'DELIVERED', 'Skroutz order state', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
+            'rejected'   => array( 'icon' => 'dashicons-no', 'color' => '#d63638', 'label' => _x( 'REJECTED', 'Skroutz order state', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
+            'canceled'   => array( 'icon' => 'dashicons-dismiss', 'color' => '#d63638', 'label' => $cancelled ),
+            'cancelled'  => array( 'icon' => 'dashicons-dismiss', 'color' => '#d63638', 'label' => $cancelled ),
+            'expired'    => array( 'icon' => 'dashicons-clock', 'color' => '#d63638', 'label' => _x( 'EXPIRED', 'Skroutz order state', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
+        );
     }
 
     public static function add_skroutz_column( $columns ) {
@@ -160,23 +170,12 @@ class Codihi_Skroutz_Free_Admin {
 
             if ( $order->get_meta( '_is_skroutz_order' ) === 'yes' ) {
                 $state = $order->get_meta( '_skroutz_order_state' );
-                $state_colors = array(
-                    'new'        => array( 'icon' => 'dashicons-cart', 'color' => '#ffba00', 'label' => 'NEW / ΝΕΑ' ),
-                    'placed'     => array( 'icon' => 'dashicons-cart', 'color' => '#ffba00', 'label' => 'PLACED / ΝΕΑ' ),
-                    'accepted'   => array( 'icon' => 'dashicons-yes-alt', 'color' => '#2271b1', 'label' => 'ACCEPTED' ),
-                    'ready'      => array( 'icon' => 'dashicons-archive', 'color' => '#607d8b', 'label' => 'READY' ),
-                    'dispatched' => array( 'icon' => 'dashicons-car', 'color' => '#00a32a', 'label' => 'DISPATCHED' ),
-                    'delivered'  => array( 'icon' => 'dashicons-saved', 'color' => '#017019', 'label' => 'DELIVERED' ),
-                    'rejected'   => array( 'icon' => 'dashicons-no', 'color' => '#d63638', 'label' => 'REJECTED' ),
-                    'canceled'   => array( 'icon' => 'dashicons-dismiss', 'color' => '#d63638', 'label' => 'CANCELLED' ),
-                    'cancelled'  => array( 'icon' => 'dashicons-dismiss', 'color' => '#d63638', 'label' => 'CANCELLED' ),
-                    'expired'    => array( 'icon' => 'dashicons-clock', 'color' => '#d63638', 'label' => 'EXPIRED' ),
-                );
-
+                $state_colors = self::state_map();
                 $state_key = strtolower($state);
                 $s_data = isset( $state_colors[$state_key] ) ? $state_colors[$state_key] : array( 'icon' => 'dashicons-cart', 'color' => '#ff6600', 'label' => 'SKROUTZ' );
 
-                echo '<span class="dashicons ' . esc_attr($s_data['icon']) . '" title="Skroutz Order: ' . esc_attr($s_data['label']) . '" style="color:' . esc_attr($s_data['color']) . '; font-size: 24px; width: 24px; height: 24px; margin-right:5px;"></span> ';
+                /* translators: %s: Skroutz order state, e.g. ACCEPTED */
+                echo '<span class="dashicons ' . esc_attr($s_data['icon']) . '" title="' . esc_attr( sprintf( __( 'Skroutz order: %s', 'codihi-smart-cart-order-sync-for-skroutz' ), $s_data['label'] ) ) . '" style="color:' . esc_attr($s_data['color']) . '; font-size: 24px; width: 24px; height: 24px; margin-right:5px;"></span> ';
             }
         }
     }
@@ -188,8 +187,8 @@ class Codihi_Skroutz_Free_Admin {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only order-list filter dropdown (like core's own list-table query vars), no data is written.
             $current_filter = isset( $_GET['codihi_skroutz_free_filter'] ) ? sanitize_text_field( wp_unslash( $_GET['codihi_skroutz_free_filter'] ) ) : '';
             echo '<select name="codihi_skroutz_free_filter">';
-            echo '<option value="">Όλες οι Παραγγελίες</option>';
-            echo '<option value="yes" ' . selected( 'yes', $current_filter, false ) . '>Μόνο Skroutz</option>';
+            echo '<option value="">' . esc_html__( 'All orders', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</option>';
+            echo '<option value="yes" ' . selected( 'yes', $current_filter, false ) . '>' . esc_html__( 'Skroutz orders only', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</option>';
             echo '</select>';
         }
     }

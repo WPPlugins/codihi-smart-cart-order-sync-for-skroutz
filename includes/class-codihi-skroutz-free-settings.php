@@ -18,8 +18,8 @@ class Codihi_Skroutz_Free_Settings {
     public static function add_settings_page() {
         add_submenu_page(
             Codihi_Hub_1::SLUG,
-            'Skroutz Orders API',
-            'Skroutz Orders',
+            __( 'Skroutz Orders API', 'codihi-smart-cart-order-sync-for-skroutz' ),
+            __( 'Skroutz Orders', 'codihi-smart-cart-order-sync-for-skroutz' ),
             'manage_woocommerce',
             'codihi-skroutz-settings',
             array( __CLASS__, 'render_settings_page' )

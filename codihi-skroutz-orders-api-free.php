@@ -3,7 +3,7 @@
  * Plugin Name: Codihi Smart Cart Order Sync for Skroutz
  * Plugin URI: https://codihi.com/product/codihi-smart-cart-order-sync-for-skroutz/
  * Description: Connect WooCommerce with Skroutz Smart Cart (Orders API).
- * Version: 1.1.8
+ * Version: 1.1.9
  * Author: Codihi
  * Author URI: https://codihi.com/about-me/
  * Text Domain: codihi-smart-cart-order-sync-for-skroutz
@@ -24,12 +24,12 @@ if ( defined( 'CODIHI_SKROUTZ_VERSION' ) || class_exists( 'Codihi_Skroutz_Settin
     add_action( 'admin_notices', 'codihi_skroutz_free_premium_conflict_notice' );
     if ( ! function_exists( 'codihi_skroutz_free_premium_conflict_notice' ) ) {
         function codihi_skroutz_free_premium_conflict_notice() {
-            echo '<div class="notice notice-warning is-dismissible"><p><strong>Codihi Smart Cart Order Sync for Skroutz:</strong> Η Premium έκδοση είναι ήδη ενεργοποιημένη στο κατάστημά σας. Η Free έκδοση δεν χρειάζεται και έχει τεθεί σε αναμονή.</p></div>';
+            echo '<div class="notice notice-warning is-dismissible"><p><strong>Codihi Smart Cart Order Sync for Skroutz:</strong> ' . esc_html__( 'The Pro version is already active on your store, so this Free version is not needed and has been put on hold.', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</p></div>';
         }
     }
 } else {
 
-define( 'CODIHI_SKROUTZ_FREE_VERSION', '1.1.8' );
+define( 'CODIHI_SKROUTZ_FREE_VERSION', '1.1.9' );
 define( 'CODIHI_SKROUTZ_FREE_FILE', __FILE__ );
 define( 'CODIHI_SKROUTZ_FREE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CODIHI_SKROUTZ_FREE_URL', plugin_dir_url( __FILE__ ) );
