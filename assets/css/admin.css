@@ -1,0 +1,8 @@
+/* 
+ * Admin Styles for Codihi Skroutz Orders API 
+ */
+
+.order-status.status-cancelled {
+    background: #f8dede;
+    color: #d63638;
+}
