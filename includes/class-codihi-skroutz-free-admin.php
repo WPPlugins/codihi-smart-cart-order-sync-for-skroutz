@@ -123,6 +123,85 @@ class Codihi_Skroutz_Free_Admin {
 
         echo '<p style="font-size:14px; margin-bottom: 5px;">' . esc_html__( 'Status:', 'codihi-smart-cart-order-sync-for-skroutz' ) . ' <strong style="color:' . esc_attr($s_data['color']) . ';"><span class="dashicons ' . esc_attr($s_data['icon']) . '" style="margin-top:2px;"></span> ' . esc_html( $s_data['label'] ) . '</strong></p>';
 
+        $invoice_doc = (string) $order->get_meta( '_skroutz_invoice_document' );
+        if ( 'yes' === $order->get_meta( '_skroutz_invoice' ) || '' !== $invoice_doc ) {
+            $doc_labels = array(
+                'receipt'     => __( 'Receipt', 'codihi-smart-cart-order-sync-for-skroutz' ),
+                'invoice'     => __( 'Invoice', 'codihi-smart-cart-order-sync-for-skroutz' ),
+                'invoice_39a' => __( 'Invoice (VAT exempt, article 39a)', 'codihi-smart-cart-order-sync-for-skroutz' ),
+                'invoice_vies' => __( 'Invoice (EU cross-border, VIES)', 'codihi-smart-cart-order-sync-for-skroutz' ),
+            );
+            $doc_label = isset( $doc_labels[ $invoice_doc ] ) ? $doc_labels[ $invoice_doc ] : ( 'yes' === $order->get_meta( '_skroutz_invoice' ) ? $doc_labels['invoice'] : $doc_labels['receipt'] );
+            echo '<p style="font-size:13px; margin: 0 0 5px 0;"><strong>' . esc_html__( 'Document:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( $doc_label ) . '</p>';
+
+            if ( 'invoice' === $order->get_meta( '_billing_document_type' ) && $order->get_meta( '_billing_vat' ) ) {
+                echo '<p style="font-size:13px; margin: 0 0 10px 0;">';
+                if ( $order->get_billing_company() ) {
+                    echo '<strong>' . esc_html__( 'Company:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( $order->get_billing_company() ) . '<br>';
+                }
+                echo '<strong>' . esc_html__( 'VAT number:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( $order->get_meta( '_billing_vat' ) );
+                if ( $order->get_meta( '_billing_tax_office' ) ) {
+                    echo '<br><strong>' . esc_html__( 'Tax office:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( $order->get_meta( '_billing_tax_office' ) );
+                }
+                if ( $order->get_meta( '_billing_activity' ) ) {
+                    echo '<br><strong>' . esc_html__( 'Activity:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( $order->get_meta( '_billing_activity' ) );
+                }
+                echo '</p>';
+            }
+        }
+
+        $courier   = (string) $order->get_meta( '_skroutz_courier' );
+        $voucher   = (string) $order->get_meta( '_skroutz_courier_voucher' );
+        $tracking  = (string) $order->get_meta( '_skroutz_tracking_codes' );
+        $parcels   = (int) $order->get_meta( '_skroutz_parcels' );
+        $dispatch  = (string) $order->get_meta( '_skroutz_dispatch_until' );
+        $expires   = (string) $order->get_meta( '_skroutz_expires_at' );
+        $pay_slug  = (string) $order->get_meta( '_skroutz_payment_method' );
+        $paid      = (string) $order->get_meta( '_skroutz_paid_by_user' );
+        $date_fmt  = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+
+        if ( $courier || $voucher || $tracking || $parcels || $dispatch || $expires || $pay_slug ) {
+            echo '<p style="font-size:13px; margin: 0 0 10px 0; line-height:1.6;">';
+            if ( $courier ) {
+                echo '<strong>' . esc_html__( 'Courier:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( $courier ) . '<br>';
+            }
+            if ( $tracking ) {
+                echo '<strong>' . esc_html__( 'Tracking:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( $tracking ) . '<br>';
+            }
+            if ( $parcels ) {
+                echo '<strong>' . esc_html__( 'Parcels:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( (string) $parcels ) . '<br>';
+            }
+            if ( $voucher ) {
+                echo '<a href="' . esc_url( $voucher ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open courier voucher', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</a><br>';
+            }
+            if ( $dispatch && strtotime( $dispatch ) ) {
+                $overdue = strtotime( $dispatch ) < time() && in_array( strtolower( (string) $state ), array( 'new', 'open', 'accepted', 'ready' ), true );
+                echo '<strong>' . esc_html__( 'Dispatch until:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> <span' . ( $overdue ? ' style="color:#d63638; font-weight:600;"' : '' ) . '>' . esc_html( wp_date( $date_fmt, strtotime( $dispatch ) ) ) . '</span><br>';
+            }
+            if ( $expires && strtotime( $expires ) && in_array( strtolower( (string) $state ), array( 'new', 'open' ), true ) ) {
+                echo '<strong>' . esc_html__( 'Accept before:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( wp_date( $date_fmt, strtotime( $expires ) ) ) . '<br>';
+            }
+            if ( $pay_slug ) {
+                $pay_labels = array(
+                    'card'             => __( 'Card', 'codihi-smart-cart-order-sync-for-skroutz' ),
+                    'cash_on_delivery' => __( 'Cash on delivery', 'codihi-smart-cart-order-sync-for-skroutz' ),
+                    'loan'             => __( 'Loan', 'codihi-smart-cart-order-sync-for-skroutz' ),
+                    'bank_transfer'    => __( 'Bank transfer', 'codihi-smart-cart-order-sync-for-skroutz' ),
+                    'iris'             => 'IRIS',
+                    'wallet'           => __( 'Wallet', 'codihi-smart-cart-order-sync-for-skroutz' ),
+                    'edenred'          => 'Edenred',
+                    'revolut'          => 'Revolut',
+                );
+                $pay_label = isset( $pay_labels[ $pay_slug ] ) ? $pay_labels[ $pay_slug ] : $pay_slug;
+                echo '<strong>' . esc_html__( 'Payment:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong> ' . esc_html( $pay_label );
+                if ( 'no' === $paid ) {
+                    echo ' <span style="color:#d63638; font-weight:600;">(' . esc_html__( 'not paid yet', 'codihi-smart-cart-order-sync-for-skroutz' ) . ')</span>';
+                }
+                echo '<br>';
+            }
+            echo '</p>';
+        }
+
         $collection_point = $order->get_meta( '_skroutz_collection_point_address' );
         if ( $collection_point ) {
             echo '<p style="font-size:13px; margin: 0 0 10px 0;"><span class="dashicons dashicons-location" style="color: #666; margin-right: 4px; vertical-align: middle;"></span><strong>' . esc_html__( 'Pickup point:', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</strong><br><span style="display:inline-block; margin-top:2px;">' . esc_html($collection_point) . '</span></p>';

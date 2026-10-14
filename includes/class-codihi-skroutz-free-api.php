@@ -94,7 +94,103 @@ class Codihi_Skroutz_Free_Api {
         return self::request( '/merchants/ecommerce/orders/' . $code, 'GET' );
     }
 
+    /**
+     * Finds the WooCommerce product (or variation) for one Skroutz line item.
+     *
+     * Skroutz sends the shop's product id as shop_uid and, for items with a size, the shop's
+     * variation id as shop_variation_uid. When the latter is present the exact variation is looked up
+     * first (with the same identifier type chosen in Product Matching), so the stock of the right
+     * size is reduced instead of the variable parent's. Anything that cannot be matched safely falls
+     * back to the product found through shop_uid, exactly as before.
+     *
+     * @param array $item Skroutz line item.
+     * @return int Product / variation ID, or 0.
+     */
     public static function resolve_product( $item ) {
+        $product_id    = (int) self::resolve_main_product( $item );
+        $variation_uid = self::get_variation_uid( $item );
+
+        if ( '' === $variation_uid ) {
+            return $product_id;
+        }
+
+        $variation_id = self::resolve_variation( $variation_uid );
+
+        if ( ! $variation_id ) {
+            if ( $product_id ) {
+                $found = wc_get_product( $product_id );
+                if ( $found && $found->is_type( 'variable' ) ) {
+                    Codihi_Skroutz_Free_Logger::log( "Variation not found for shop_variation_uid {$variation_uid}; matched the variable parent #{$product_id}, so stock is not taken from a specific variation.", 'warning' );
+                }
+            }
+            return $product_id;
+        }
+
+        if ( ! $product_id || $product_id === $variation_id ) {
+            return $variation_id;
+        }
+
+        $variation = wc_get_product( $variation_id );
+        if ( $variation && (int) $variation->get_parent_id() === $product_id ) {
+            return $variation_id;
+        }
+
+        Codihi_Skroutz_Free_Logger::log( "shop_variation_uid {$variation_uid} (variation #{$variation_id}) does not belong to the product matched by shop_uid (#{$product_id}); using the shop_uid match.", 'warning' );
+        return $product_id;
+    }
+
+    private static function get_variation_uid( $item ) {
+        $uid = $item['shop_variation_uid'] ?? ( ( isset( $item['size'] ) && is_array( $item['size'] ) ) ? ( $item['size']['shop_variation_uid'] ?? '' ) : '' );
+        return is_scalar( $uid ) ? sanitize_text_field( (string) $uid ) : '';
+    }
+
+    /**
+     * Looks a shop_variation_uid up among the variations only, using the configured identifier type.
+     *
+     * @return int Variation ID, or 0.
+     */
+    private static function resolve_variation( $uid ) {
+        $mode       = get_option( 'codihi_skroutz_free_unique_id', 'sku' );
+        $use_id     = in_array( $mode, array( 'id', 'smart' ), true );
+        $use_meta   = in_array( $mode, array( 'custom_meta', 'smart' ), true );
+        $use_sku    = ! in_array( $mode, array( 'id', 'custom_meta' ), true );
+        $candidates = array();
+
+        if ( $use_sku ) {
+            $candidates[] = (int) wc_get_product_id_by_sku( $uid );
+        }
+
+        if ( $use_meta ) {
+            $meta_key = get_option( 'codihi_skroutz_free_custom_meta_key', '' );
+            if ( $meta_key ) {
+                global $wpdb;
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                $found = $wpdb->get_var( $wpdb->prepare(
+                    "SELECT pm.post_id FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND pm.meta_value = %s AND p.post_type = 'product_variation' LIMIT 1",
+                    $meta_key,
+                    $uid
+                ) );
+                $candidates[] = (int) $found;
+            }
+        }
+
+        if ( $use_id && ctype_digit( $uid ) ) {
+            $candidates[] = (int) $uid;
+        }
+
+        foreach ( $candidates as $candidate_id ) {
+            if ( $candidate_id > 0 ) {
+                $candidate = wc_get_product( $candidate_id );
+                if ( $candidate && $candidate->is_type( 'variation' ) ) {
+                    return $candidate->get_id();
+                }
+            }
+        }
+
+        return 0;
+    }
+
+    private static function resolve_main_product( $item ) {
         $sku_or_id = sanitize_text_field( $item['shop_uid'] ?? '' );
         if ( ! $sku_or_id ) return 0;
 

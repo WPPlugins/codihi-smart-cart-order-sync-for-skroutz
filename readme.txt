@@ -3,7 +3,7 @@ Contributors: panosrekou
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.9
+Stable tag: 1.1.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: skroutz, woocommerce, marketplace, orders, webhook
@@ -20,6 +20,8 @@ This plugin allows merchants to:
 * Automatically receive new Skroutz orders into WooCommerce through the Skroutz order webhook (customer, address, line items, Skroutz commission and fees).
 * Match Skroutz line items to your WooCommerce products by SKU, Product ID, a custom meta field, or a "Smart Match" (custom meta, SKU, ID, EAN, MPN in turn).
 * Have WooCommerce reduce the ordered items' stock as soon as a Skroutz order arrives, and restore it automatically if the order is rejected or cancelled — using WooCommerce's own built-in stock management. Stock levels are not sent back to Skroutz.
+* Add the Skroutz shipping cost to orders you ship yourself, and see the courier, tracking codes, voucher link, dispatch deadline and payment method (including cash on delivery) on the order.
+* Save the invoice request of a Skroutz customer (company, VAT number, tax office, activity, document type) on the order, and use the invoice details for the billing address.
 * Map each Skroutz order state to one of your existing WooCommerce order statuses, and optionally mark delivered orders as Completed.
 * Receive an email for every new Skroutz order, see Skroutz details (code, state, Skroutz Plus, express, pickup point) on the order screen, and filter the order list to Skroutz orders.
 
@@ -30,6 +32,22 @@ This plugin allows merchants to:
 
 *(Upgrade to the Premium version for one-click Courier Vouchers generation, automatic invoice uploading to Skroutz, and full Skroutz Last Mile integration.)*
 
+**Ελληνικά (Greek)**
+
+Το **Codihi Smart Cart Order Sync for Skroutz** συνδέει το WooCommerce κατάστημά σας με το Skroutz Smart Cart (Orders API). Μόλις μια παραγγελία δημιουργηθεί ή αλλάξει κατάσταση στο Skroutz, το plugin δημιουργεί ή ενημερώνει αυτόματα την αντίστοιχη παραγγελία στο WooCommerce — χωρίς χειροκίνητη καταχώριση. Το Skroutz είναι ανεξάρτητη πλατφόρμα· το plugin είναι ανεπίσημη ενσωμάτωση τρίτου και δεν συνδέεται με το Skroutz.
+
+* Αυτόματη λήψη των νέων παραγγελιών Skroutz στο WooCommerce (πελάτης, διεύθυνση, προϊόντα, προμήθεια και χρεώσεις Skroutz).
+* Αντιστοίχιση των προϊόντων με βάση SKU, ID προϊόντος, προσαρμοσμένο meta πεδίο ή «Smart Match» (meta, SKU, ID, EAN, MPN με τη σειρά).
+* Μείωση αποθέματος με την άφιξη της παραγγελίας και αυτόματη επαναφορά όταν απορριφθεί, ακυρωθεί ή λήξει. Το απόθεμα δεν στέλνεται πίσω στο Skroutz.
+* Προσθήκη των μεταφορικών του Skroutz στις παραγγελίες που στέλνετε εσείς, και εμφάνιση courier, tracking, voucher, προθεσμίας αποστολής και τρόπου πληρωμής (και αντικαταβολής) στην παραγγελία.
+* Καταχώριση του τιμολογίου που ζητά ο πελάτης (εταιρεία, ΑΦΜ, ΔΟΥ, επάγγελμα, τύπος παραστατικού) στην παραγγελία, και χρήση των στοιχείων τιμολογίου ως διεύθυνση τιμολόγησης.
+* Αντιστοίχιση κάθε κατάστασης Skroutz με δική σας κατάσταση παραγγελίας WooCommerce και προαιρετική ολοκλήρωση των παραδοθέντων παραγγελιών.
+* Ειδοποίηση με email για κάθε νέα παραγγελία Skroutz, πλαίσιο «Skroutz Marketplace» στην παραγγελία (κωδικός, κατάσταση, Skroutz Plus, express, σημείο παραλαβής) και φίλτρο «μόνο παραγγελίες Skroutz» στη λίστα.
+* Ασφάλεια: το webhook προστατεύεται με μυστικό κωδικό, και το plugin δεν περιέχει εξωτερικές βιβλιοθήκες ή εργαλεία παρακολούθησης.
+* Διεπαφή και ενσωματωμένο εγχειρίδιο στα ελληνικά, συμβατότητα με HPOS.
+
+**Γρήγορη εκκίνηση:** Codihi Plugins → Skroutz Orders → Connection & Security. Επικολλήστε το API Token από το Skroutz Merchants Panel (ενότητα API), αντιγράψτε το Webhook URL και βάλτε το στο πεδίο Webhook URL του Merchants Panel. Η αποδοχή/απόρριψη των παραγγελιών και τα vouchers γίνονται από το Merchants Panel. Η Premium έκδοση προσθέτει δημιουργία vouchers, αυτόματη αποστολή παραστατικών και πλήρη ενσωμάτωση Skroutz Last Mile.
+
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/codihi-skroutz-orders-api-free` directory, or install the plugin through the WordPress plugins screen directly.
@@ -38,6 +56,101 @@ This plugin allows merchants to:
 4. Add your Skroutz API Token, check the Webhook Secret, and copy the Webhook URL shown there into the Skroutz Merchants Panel.
 
 == Frequently Asked Questions ==
+
+= What do I need before I install the plugin? =
+An active WooCommerce store, a Skroutz Smart Cart merchant account with an API Token (you create it in the Skroutz Merchants Panel, under API), and a site that Skroutz can reach over the internet (HTTPS recommended). A site on localhost or behind a maintenance/password wall cannot receive webhooks.
+
+= How do I connect my store to Skroutz? =
+1. Go to Codihi Plugins → Skroutz Orders → Connection & Security.
+2. Paste your Skroutz API Token and keep (or change) the Webhook Secret. Save.
+3. Copy the Webhook URL shown on the same tab. It already contains the secret.
+4. Paste that URL into the Webhook URL field of the Skroutz Merchants Panel.
+
+To change the Webhook Secret later, edit it (or press "Generate new secret" for a random one), save, copy the Webhook URL again and update it in the Skroutz Merchants Panel. The old URL stops working immediately.
+
+= Which Skroutz order states does the plugin handle? =
+New (Skroutz sends it as "open"), accepted, ready (Skroutz Last Mile), dispatched, delivered, rejected, canceled and expired. Each state can be mapped to one of your existing WooCommerce order statuses under Status Mapping, or left as "No Change". Stock is reduced for new, accepted, ready, dispatched and delivered orders, and restored for rejected, canceled and expired orders.
+
+= Which WooCommerce statuses are used by default? =
+New → On hold, dispatched → Completed, rejected / canceled / expired → Cancelled. Accepted, ready and delivered leave the status unchanged. You can change every one of these in Status Mapping, and tick "Auto Complete" to mark delivered orders as Completed.
+
+= How are Skroutz products matched to my WooCommerce products? =
+Skroutz sends your own product identifier (shop_uid) with every line item. Under Product Matching you choose how it is looked up: by SKU, by Product ID, by a custom meta field (for example an ID imported from another platform), or with "Smart Match", which tries custom meta, SKU, ID, EAN and MPN in turn.
+
+= What happens if a product cannot be matched? =
+The order is still imported so you never lose a sale. The line appears as "Unknown Product (SKU: …)" with the right quantity and price, no stock is changed for it, and an error is written to the log (if logging is on). Fix the identifier in Product Matching or on the product, then edit the order manually.
+
+= Does it work with variable products (sizes, colours)? =
+Yes. For items with a size Skroutz sends the product code (shop_uid) and the variation code (shop_variation_uid). The plugin looks up the variation first, in the way chosen in Product Matching (SKU, Product ID or custom meta), and checks that it belongs to the matching product, so the stock of the right size is reduced. Each variation needs its own unique SKU (or custom meta value) that matches your Skroutz feed. If no variation is found, the product found through shop_uid is used.
+
+= Can the same order be imported twice? =
+No. Orders are recognised by their Skroutz order code, and while one delivery of an order is being processed a second one (for example a retry from Skroutz) is held back with an HTTP 409 and retried later. If Skroutz sends the same webhook again, or the order changes state, the existing WooCommerce order is updated instead of a new one being created. Older events that arrive late are ignored, and orders you have already cancelled or refunded in WooCommerce are not reopened by later Skroutz updates.
+
+= If I edit an imported order, will the next webhook overwrite my changes? =
+The customer address, line items and Skroutz fees are written only when the order is created. Later webhooks for the same order update the Skroutz details, the order status (according to your Status Mapping) and the stock. Your manual edits to the address or items are kept.
+
+= Is the Skroutz shipping cost added to the order? =
+Yes, for orders you ship yourself. Skroutz only sends a shipping cost for those orders. It is added to the new WooCommerce order as a shipping line named "Skroutz Marketplace shipping", so the total is goods plus shipping minus the Skroutz commission and fees. If your shop has taxes switched on, any shipping tax WooCommerce would add on top is removed again so the amount stays as Skroutz sent it. Orders fulfilled by Skroutz have no shipping line.
+
+= Which courier and payment details does the plugin show? =
+The "Skroutz Marketplace" box on the order shows the courier, the tracking codes, the number of parcels, a link to the courier voucher, the dispatch deadline (in red once it has passed and the order is not shipped yet), the time you must accept a new order by, and the payment method. Cash on delivery orders are marked "not paid yet". The details are refreshed on every Skroutz update. The plugin shows the voucher that Skroutz provides; creating vouchers is part of the Premium version.
+
+= The order total in WooCommerce is higher than in Skroutz. Why? =
+Skroutz amounts already include VAT. If your shop has taxes switched on but "Prices entered with tax" set to "No, I will enter prices exclusive of tax", WooCommerce treats the Skroutz amounts as net and adds VAT on top, so the total is higher. In WooCommerce → Settings → Tax choose "Yes, I will enter prices inclusive of tax" (this changes how prices are entered for the whole store). The settings page of this plugin shows a warning in that situation. With taxes switched off, or with prices entered inclusive of tax, the total is goods plus shipping minus commission and fees, and no tax is added to the commission or the shipping line.
+
+= What happens when a customer asks for an invoice? =
+Skroutz sends the invoice details with the order. The plugin saves the document type (receipt, invoice, invoice for article 39a VAT exemption, or EU cross-border VIES invoice), the company, VAT number, tax office and activity on the order, and on a new order it uses the company and the invoice address as the billing details (the shipping address stays the customer's delivery address). A note is added to the order, and the "Skroutz Marketplace" box shows the document, company, VAT number and tax office. Values you have already entered on the order are never overwritten. The plugin does not issue the invoice itself.
+
+= Can I use the invoice details with my invoicing or myDATA plugin? =
+The details are stored in the order fields _billing_document_type, _billing_vat, _billing_tax_office and _billing_activity, which are the fields used by the Codihi Checkout Invoice and Codihi myDATA plugins, so those can pick them up. For other invoicing plugins you can read the same fields, or the "_skroutz_invoice_document" field with the Skroutz document type.
+
+= Which billing country is used for EU cross-border (VIES) invoices? =
+Skroutz does not send a billing country for an invoice, so the plugin uses the delivery country (Greece if none was sent) and adds an order note asking you to check it before you issue the invoice.
+
+= How are the Skroutz commission and fees shown? =
+As negative fee lines named "Skroutz Commission" and "Other Skroutz Fees", so the WooCommerce order total is what you actually receive from Skroutz.
+
+= Which email address is used for the customer? Will customers get WooCommerce emails? =
+Skroutz does not share the customer's email, so the plugin sets a placeholder (skroutz_ORDERCODE@skroutz.gr) as the billing email. The plugin itself never emails customers. WooCommerce's own customer emails (for example "Order completed") would be addressed to the placeholder and are not delivered, so you can switch them off under WooCommerce → Settings → Emails.
+
+= Which country is used for the address? =
+The country Skroutz sends with the customer address (country_code). If Skroutz sends none, or a country WooCommerce does not know, Greece is used. The Skroutz region is saved as a custom field and as an order note.
+
+= Can I get an email when a Skroutz order arrives? =
+Yes. Tick "Enable notification" under Email Notification in the settings. It goes to the address you enter, or to the site administrator email if you leave it blank, with a direct link to the new order.
+
+= Where can I see which orders came from Skroutz? =
+The WooCommerce orders list has a Skroutz column with an icon that shows the Skroutz state when you hover over it, and a filter that shows "Skroutz orders only". Each Skroutz order has a "Skroutz Marketplace" box with the order code, state, Skroutz Plus, express delivery, pickup point and locker information.
+
+= Orders are not arriving. What should I check? =
+1. The Webhook URL in the Skroutz Merchants Panel is the one currently shown in the plugin (including the token).
+2. The API Token is valid and the Webhook Secret is not empty (an empty secret rejects all requests).
+3. Your site is reachable from the internet and the REST API is not blocked: open `/wp-json/` on your site, and check security plugins, firewalls (WAF), CDN rules, maintenance mode and password-protection (HTTP authentication) for that address.
+4. Turn on "Enable logging" in the settings and look at WooCommerce → Status → Logs (source "smart-cart"). Every webhook that reaches the plugin is logged; if nothing appears, the request is being blocked on the way or rejected because the token in the URL does not match your Webhook Secret (Skroutz then reports an HTTP 401).
+
+= Where are the logs? =
+Enable logging in the plugin settings. Entries are written with the WooCommerce logger and are visible under WooCommerce → Status → Logs (source: "smart-cart"). Leave logging off when you don't need it.
+
+= Does the plugin accept or reject orders on Skroutz, create vouchers or send stock to Skroutz? =
+No. The Free version only reads orders: you accept or reject them, print vouchers and update your product feed from the Skroutz Merchants Panel. Voucher generation, automatic invoice upload and the full Last Mile integration are part of the Premium version.
+
+= Is it compatible with HPOS (High-Performance Order Storage)? =
+Yes. The plugin declares compatibility and uses only the WooCommerce order API, so it works with both the classic and the new order tables.
+
+= Who can change the settings? =
+Users who can manage WooCommerce (the "manage_woocommerce" capability), normally Administrators and Shop managers.
+
+= Does the plugin track users or contact other servers? =
+No tracking and no bundled libraries. The plugin contacts api.skroutz.gr only when a Skroutz webhook arrives, and an admin who opens the "Codihi Plugins" overview page triggers a plain request for the public Codihi product list. See the "External services" section for the details.
+
+= Is this an official Skroutz plugin? =
+No. It is an independent integration by Codihi and is not affiliated with, endorsed by or sponsored by Skroutz.
+
+= Is there a Greek version of the settings and the manual? =
+Yes. The admin screens are translated into Greek, and the built-in User Manual is available in Greek and English (it opens in the language of your admin profile, with a switch at the top).
+
+= What happens to my data when I uninstall the plugin? =
+Deleting the plugin removes its settings. Orders already imported stay in WooCommerce as normal orders.
 
 = Does a Skroutz order reduce my WooCommerce stock? =
 Yes. When a Skroutz order is imported, WooCommerce's own stock management reduces the ordered items' stock as part of the normal order-creation flow, and restores it automatically if you reject or cancel the order. This plugin does not send stock levels back to Skroutz — you still need to keep your Skroutz product feed/listing up to date the way you already do today.
@@ -65,6 +178,28 @@ When an administrator opens the "Codihi Plugins" overview page in wp-admin, the 
 This service is provided by Codihi: [Terms of Use](https://codihi.com/terms-and-conditions/), [Privacy Policy](https://codihi.com/privacy-policy/).
 
 == Changelog ==
+
+= 1.1.14 =
+* Added: a warning on the settings page when WooCommerce has taxes on but prices entered without tax. Skroutz amounts already include VAT, so WooCommerce would add VAT on top and the order totals would be higher than in Skroutz. A matching FAQ entry was added.
+
+= 1.1.13 =
+* Fixed: correct order total when the shop has taxes switched on. WooCommerce treats the negative "Skroutz Commission" and "Other Skroutz Fees" lines like a discount and reduces the VAT by them, so with prices that include VAT the total came out lower than goods plus shipping minus commission (for example 0.97 less on a 4.05 commission). The tax on those lines (and on the shipping cost) is now removed again and the tax lines and totals are rebuilt. Nothing changes when taxes are off.
+
+= 1.1.12 =
+* Fixed: the "Express delivery" badge was never shown, because the code looked for a field called express_delivery while Skroutz sends express. Both names are read now.
+
+= 1.1.11 =
+* Fixed: duplicate orders from webhook retries. Skroutz re-sends a webhook up to 4 times within 20 minutes when it does not get a 200, so two deliveries of the same order could overlap and both create a WooCommerce order. Deliveries are now serialised per Skroutz order code; the second one receives HTTP 409 and Skroutz retries it a moment later.
+* Fixed: outdated webhooks no longer roll an order back. The time of the last applied event is stored and an older event is ignored (answered with 200 so Skroutz stops retrying). Before, a late "new" after a "canceled" could take the stock of a cancelled order again.
+* Fixed: orders the merchant already settled are left alone. Refunded orders are not changed; Cancelled orders only accept a Skroutz cancel / reject / expiry; Completed orders are not moved back by new / accepted / ready.
+* Fixed: product variations. For items with a size Skroutz sends a shop_variation_uid, which was ignored so only the variable parent was matched. The variation is now looked up first (SKU, ID or custom meta, as set in Product Matching, among variations only) and must belong to the product matched through shop_uid; otherwise the previous matching applies.
+* Added: invoice details from Skroutz. When a customer asks for an invoice, the document type, company, VAT number, tax office and activity are saved on the order (using the same order fields as the Codihi Checkout Invoice and Codihi myDATA plugins), and on a new order the billing company and billing address are taken from the invoice details while the shipping address stays the delivery address. The "Skroutz Marketplace" box on the order shows the document, company, VAT number and tax office.
+* Added: shipping cost and courier details. For orders the merchant ships, the Skroutz shipping cost is added to the new order as a shipping line. Courier, voucher link, tracking codes, parcels, dispatch deadline, accept-before time and payment method (cash on delivery orders are marked "not paid yet") are saved on every webhook and shown in the "Skroutz Marketplace" box on the order.
+* Added: the delivery address now uses the country Skroutz sends (country_code) instead of always Greece, and a "Generate new secret" button next to the Webhook Secret.
+
+= 1.1.10 =
+* Changed: the readme has many more FAQ entries and a Greek description.
+* Added: Greek translation (el) bundled in /languages, loaded with load_plugin_textdomain(). A Greek language pack from translate.wordpress.org, if one is published, takes precedence.
 
 = 1.1.9 =
 * Changed: every text in the order box, the order-list column and filter, the admin menu and the Pro-active notice is now in English and translatable (some of it was hard-coded in Greek). Skroutz order states share one translatable list.

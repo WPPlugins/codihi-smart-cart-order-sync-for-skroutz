@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Codihi_Skroutz_Free_Webhook {
 
+    /** Seconds after which an abandoned per-order import lock is considered stale. */
+    const LOCK_TTL = 120;
+
     public static function init() {
         add_action( 'rest_api_init', array( __CLASS__, 'register_webhook_route' ) );
     }
@@ -37,7 +40,99 @@ class Codihi_Skroutz_Free_Webhook {
         return true;
     }
 
+    /**
+     * Webhook entry point. Serialises deliveries per Skroutz order code, then hands over to process_webhook().
+     *
+     * Skroutz retries any delivery that does not get a 200 (up to 4 times within 20 minutes) and the
+     * merchant can re-send an order by hand, so two requests for the same order can overlap. Without a
+     * lock both would find "no order yet" and create two WooCommerce orders (and take the stock twice).
+     * The second request now gets a non-200 answer and Skroutz simply retries it a little later.
+     */
     public static function handle_webhook( WP_REST_Request $request ) {
+        $body = $request->get_json_params();
+        if ( empty( $body ) ) {
+            $body = $request->get_params();
+        }
+
+        $lock_code = '';
+        if ( is_array( $body ) && ! empty( $body['order']['code'] ) && is_scalar( $body['order']['code'] ) ) {
+            $lock_code = sanitize_text_field( (string) $body['order']['code'] );
+        }
+
+        // No usable order code: process_webhook() answers with the usual "invalid payload" error.
+        if ( '' === $lock_code ) {
+            return self::process_webhook( $request );
+        }
+
+        if ( ! self::acquire_order_lock( $lock_code ) ) {
+            Codihi_Skroutz_Free_Logger::log( "Webhook for order {$lock_code} postponed: another delivery for the same order is still being processed.", 'warning' );
+            return new WP_Error( 'order_busy', __( 'This order is being processed right now. Please retry shortly.', 'codihi-smart-cart-order-sync-for-skroutz' ), array( 'status' => 409 ) );
+        }
+
+        try {
+            return self::process_webhook( $request );
+        } finally {
+            self::release_order_lock( $lock_code );
+        }
+    }
+
+    private static function order_lock_key( $code ) {
+        return 'codihi_skroutz_free_lock_' . md5( $code );
+    }
+
+    /**
+     * Atomic per-order lock. A plain INSERT IGNORE on the options table is used on purpose: the unique
+     * option_name makes exactly one caller win, whereas add_option() overwrites an existing row when the
+     * value differs. The row is never read through get_option(), so object caching cannot hide it.
+     *
+     * Fails open: if the database refuses the insert for any other reason, the webhook is processed
+     * without a lock rather than being rejected for good.
+     *
+     * @param string $code Skroutz order code.
+     * @return bool True when this request now holds the lock.
+     */
+    private static function acquire_order_lock( $code ) {
+        global $wpdb;
+
+        $key = self::order_lock_key( $code );
+        $now = time();
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        for ( $attempt = 0; $attempt < 2; $attempt++ ) {
+            $inserted = $wpdb->query( $wpdb->prepare(
+                "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+                $key,
+                (string) $now
+            ) );
+
+            if ( false === $inserted ) {
+                Codihi_Skroutz_Free_Logger::log( 'Order lock could not be written (' . $wpdb->last_error . '); continuing without a lock.', 'warning' );
+                return true;
+            }
+            if ( 1 === (int) $inserted ) {
+                return true;
+            }
+
+            $held = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $key ) );
+            if ( '' !== $held && (int) $held > $now - self::LOCK_TTL ) {
+                return false;
+            }
+
+            // Stale (a request that died without releasing): remove exactly that row and try once more.
+            $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $key, $held ) );
+        }
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+        return false;
+    }
+
+    private static function release_order_lock( $code ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->delete( $wpdb->options, array( 'option_name' => self::order_lock_key( $code ) ) );
+    }
+
+    private static function process_webhook( WP_REST_Request $request ) {
         $body = $request->get_json_params();
         if ( empty( $body ) ) {
             $body = $request->get_params();
@@ -66,6 +161,18 @@ class Codihi_Skroutz_Free_Webhook {
             Codihi_Skroutz_Free_Logger::log( "Order {$skroutz_code} already exists. Updating meta..." );
         } else {
             $is_new = true;
+        }
+
+        // Out-of-order guard: Skroutz can deliver a retried (older) event after a newer one. Applying it
+        // would roll the order back, and because stock follows the Skroutz state it could even take the
+        // stock of a cancelled order a second time. Answer 200 so Skroutz stops retrying it.
+        $incoming_ts = ( ! empty( $body['event_time'] ) && is_scalar( $body['event_time'] ) ) ? (int) strtotime( (string) $body['event_time'] ) : 0;
+        if ( ! $is_new && $incoming_ts > 0 ) {
+            $last_event_ts = (int) $wc_order->get_meta( '_skroutz_last_event_ts' );
+            if ( $last_event_ts > 0 && $incoming_ts < $last_event_ts ) {
+                Codihi_Skroutz_Free_Logger::log( "Ignored outdated webhook for order {$skroutz_code}: event_time is older than the last applied event.", 'warning' );
+                return rest_ensure_response( array( 'success' => true, 'order_id' => $wc_order->get_id(), 'ignored' => 'outdated_event' ) );
+            }
         }
 
         // Fetch full order details from API since webhook payload might be stripped down
@@ -100,6 +207,9 @@ class Codihi_Skroutz_Free_Webhook {
         $wc_order->update_meta_data( '_skroutz_order_code', $skroutz_code );
         $wc_order->update_meta_data( '_skroutz_order_state', $state );
         $wc_order->update_meta_data( '_skroutz_order_token', $order_data['token'] ?? '' );
+        if ( $incoming_ts > (int) $wc_order->get_meta( '_skroutz_last_event_ts' ) ) {
+            $wc_order->update_meta_data( '_skroutz_last_event_ts', $incoming_ts );
+        }
 
         // Extract commissions and fees
         $commission = isset($order_data['commission']) ? floatval($order_data['commission']) : 0.0;
@@ -150,7 +260,7 @@ class Codihi_Skroutz_Free_Webhook {
         if ( ! empty( $order_data['store_pickup'] ) && $order_data['store_pickup'] === true ) {
             $wc_order->update_meta_data( '_skroutz_store_pickup', 'yes' );
         }
-        if ( ! empty( $order_data['express_delivery'] ) && $order_data['express_delivery'] === true ) {
+        if ( ( ! empty( $order_data['express'] ) || ! empty( $order_data['express_delivery'] ) ) ) {
             $wc_order->update_meta_data( '_skroutz_express', 'yes' );
         }
         if ( ! empty( $order_data['fulfilled_by_skroutz'] ) && $order_data['fulfilled_by_skroutz'] === true ) {
@@ -213,7 +323,7 @@ class Codihi_Skroutz_Free_Webhook {
                 'address_2'  => $floor,
                 'city'       => $city,
                 'postcode'   => $postcode,
-                'country'    => 'GR',
+                'country'    => self::resolve_country( $addr ),
                 'state'      => $region,
                 'phone'      => $phone,
                 'email'      => 'skroutz_' . $skroutz_code . '@skroutz.gr'
@@ -252,7 +362,7 @@ class Codihi_Skroutz_Free_Webhook {
                 'address_2'  => $floor,
                 'city'       => sanitize_text_field( $addr['city'] ),
                 'postcode'   => sanitize_text_field( $addr['zip'] ),
-                'country'    => 'GR',
+                'country'    => self::resolve_country( $addr ),
                 'state'      => $region, // Attempt to map to WC state
                 'phone'      => sanitize_text_field( $addr['phone'] ),
                 'email'      => 'skroutz_' . $skroutz_code . '@skroutz.gr' // Placeholder
@@ -318,7 +428,11 @@ class Codihi_Skroutz_Free_Webhook {
             }
         } // End of $is_new block
 
+        self::apply_invoice_details( $wc_order, $order_data, $is_new );
+        self::apply_shipment_details( $wc_order, $order_data, $is_new );
+
         $wc_order->calculate_totals();
+        self::settle_skroutz_taxes( $wc_order, $is_new );
         self::apply_mapped_status( $wc_order, $state, $is_new );
         $wc_order->save();
 
@@ -345,6 +459,229 @@ class Codihi_Skroutz_Free_Webhook {
         }
 
         return rest_ensure_response( array( 'success' => true, 'order_id' => $wc_order->get_id() ) );
+    }
+
+    /**
+     * Saves the invoice request Skroutz sends with an order (invoice, invoice_details, invoice_document).
+     *
+     * The tax data is stored under the same order meta keys the Codihi Checkout Invoice and Codihi myDATA
+     * plugins use (_billing_document_type, _billing_vat, _billing_tax_office, _billing_activity), so an
+     * order imported from Skroutz can be invoiced and sent to myDATA like any other B2B order. Existing
+     * values are never overwritten. For a NEW order the billing company and the billing address are taken
+     * from the invoice details as well (the shipping address stays the customer's delivery address).
+     *
+     * @param WC_Order $wc_order   Order being imported or refreshed.
+     * @param array    $order_data Skroutz order data.
+     * @param bool     $is_new     True when the order was just created.
+     */
+    public static function apply_invoice_details( $wc_order, $order_data, $is_new = false ) {
+        $doc     = ( isset( $order_data['invoice_document'] ) && is_scalar( $order_data['invoice_document'] ) ) ? sanitize_key( (string) $order_data['invoice_document'] ) : '';
+        $details = ( ! empty( $order_data['invoice_details'] ) && is_array( $order_data['invoice_details'] ) ) ? $order_data['invoice_details'] : array();
+
+        $invoice_requested = ! empty( $order_data['invoice'] ) || ! empty( $details ) || in_array( $doc, array( 'invoice', 'invoice_39a', 'invoice_vies' ), true );
+        if ( ! $invoice_requested && '' === $doc ) {
+            return;
+        }
+
+        $set_if_empty = function ( $key, $value ) use ( $wc_order ) {
+            if ( '' !== (string) $value && '' === (string) $wc_order->get_meta( $key ) ) {
+                $wc_order->update_meta_data( $key, $value );
+            }
+        };
+        $text = function ( $source, $key ) {
+            return ( isset( $source[ $key ] ) && is_scalar( $source[ $key ] ) ) ? sanitize_text_field( (string) $source[ $key ] ) : '';
+        };
+
+        $set_if_empty( '_billing_document_type', $invoice_requested ? 'invoice' : 'receipt' );
+        if ( ! $invoice_requested ) {
+            return;
+        }
+
+        $company = $text( $details, 'company' );
+        $vat     = preg_replace( '/\s+/', '', $text( $details, 'vat_number' ) );
+        $doy     = $text( $details, 'doy' );
+
+        $set_if_empty( '_billing_vat', $vat );
+        $set_if_empty( '_billing_tax_office', $doy );
+        $set_if_empty( '_billing_activity', $text( $details, 'profession' ) );
+
+        $vat_exclusion = ! empty( $details['vat_exclusion_requested'] );
+        if ( $vat_exclusion ) {
+            $wc_order->update_meta_data( '_skroutz_vat_exclusion', 'yes' );
+            $method = $text( $details, 'vat_exclusion_verification_method' );
+            if ( '' !== $method ) {
+                $wc_order->update_meta_data( '_skroutz_vat_exclusion_method', $method );
+            }
+        }
+
+        if ( ! $is_new ) {
+            return;
+        }
+
+        if ( '' !== $company ) {
+            $wc_order->set_billing_company( $company );
+        }
+
+        $addr   = ( isset( $details['address'] ) && is_array( $details['address'] ) ) ? $details['address'] : array();
+        $street = trim( $text( $addr, 'street_name' ) . ' ' . $text( $addr, 'street_number' ) );
+        if ( '' !== $street ) {
+            $wc_order->set_billing_address_1( $street );
+            $wc_order->set_billing_address_2( '' );
+            $wc_order->set_billing_city( $text( $addr, 'city' ) );
+            $wc_order->set_billing_postcode( $text( $addr, 'zip' ) );
+            $wc_order->set_billing_state( $text( $addr, 'region' ) );
+        }
+
+        $wc_order->add_order_note( sprintf(
+            /* translators: 1: Skroutz document type, 2: company name, 3: VAT number, 4: tax office */
+            __( 'Skroutz invoice request (%1$s): company %2$s, VAT number %3$s, tax office %4$s.', 'codihi-smart-cart-order-sync-for-skroutz' ),
+            $doc,
+            $company,
+            $vat,
+            $doy
+        ) );
+        if ( $vat_exclusion ) {
+            $wc_order->add_order_note( __( 'VAT exclusion was requested for this order.', 'codihi-smart-cart-order-sync-for-skroutz' ) );
+        }
+        if ( 'invoice_vies' === $doc ) {
+            $wc_order->add_order_note( __( 'This is an EU cross-border B2B order (VIES). Skroutz does not send a billing country, so the delivery country was used (Greece if none was sent). Please check it before issuing the invoice.', 'codihi-smart-cart-order-sync-for-skroutz' ) );
+        }
+    }
+
+    /**
+     * Saves what Skroutz tells us about the shipment and the payment, and adds the shipping cost.
+     *
+     * Courier, voucher link, tracking codes, parcels, the dispatch / expiry deadlines and the payment
+     * method are stored on every webhook (Skroutz is the source of truth and they change over time).
+     * The "Skroutz Marketplace" box on the order shows them.
+     *
+     * `shipping_cost` is only sent for orders the merchant ships (FBM). On a NEW order it is added as a
+     * shipping line, so the order total is what the customer paid for the goods and delivery minus the
+     * Skroutz commission and fees. When a shipping line already exists (Pro "Order Defaults" adds an
+     * informational one) that line receives the amount instead of a second line being added.
+     *
+     * @param WC_Order $wc_order   Order being imported or refreshed.
+     * @param array    $order_data Skroutz order data.
+     * @param bool     $is_new     True when the order was just created.
+     */
+    public static function apply_shipment_details( $wc_order, $order_data, $is_new = false ) {
+        $text = function ( $key ) use ( $order_data ) {
+            return ( isset( $order_data[ $key ] ) && is_scalar( $order_data[ $key ] ) ) ? sanitize_text_field( (string) $order_data[ $key ] ) : '';
+        };
+
+        $values = array(
+            '_skroutz_courier'        => $text( 'courier' ),
+            '_skroutz_expires_at'     => $text( 'expires_at' ),
+            '_skroutz_dispatch_until' => $text( 'dispatch_until' ),
+            '_skroutz_payment_method' => sanitize_key( $text( 'payment_method' ) ),
+            '_skroutz_courier_voucher' => ( isset( $order_data['courier_voucher'] ) && is_scalar( $order_data['courier_voucher'] ) ) ? esc_url_raw( (string) $order_data['courier_voucher'] ) : '',
+        );
+
+        if ( ! empty( $order_data['courier_tracking_codes'] ) && is_array( $order_data['courier_tracking_codes'] ) ) {
+            $codes = array();
+            foreach ( $order_data['courier_tracking_codes'] as $code ) {
+                if ( is_scalar( $code ) && '' !== trim( (string) $code ) ) {
+                    $codes[] = sanitize_text_field( (string) $code );
+                }
+            }
+            $values['_skroutz_tracking_codes'] = implode( ', ', $codes );
+        }
+
+        if ( isset( $order_data['number_of_parcels'] ) && is_numeric( $order_data['number_of_parcels'] ) && (int) $order_data['number_of_parcels'] > 0 ) {
+            $values['_skroutz_parcels'] = (int) $order_data['number_of_parcels'];
+        }
+
+        if ( isset( $order_data['paid_by_user'] ) ) {
+            $values['_skroutz_paid_by_user'] = $order_data['paid_by_user'] ? 'yes' : 'no';
+        }
+
+        foreach ( $values as $key => $value ) {
+            if ( '' !== (string) $value ) {
+                $wc_order->update_meta_data( $key, $value );
+            }
+        }
+
+        if ( ! $is_new || ! isset( $order_data['shipping_cost'] ) || ! is_numeric( $order_data['shipping_cost'] ) || (float) $order_data['shipping_cost'] <= 0 ) {
+            return;
+        }
+
+        $cost     = round( (float) $order_data['shipping_cost'], 2 );
+        $existing = $wc_order->get_items( 'shipping' );
+        if ( ! empty( $existing ) ) {
+            reset( $existing )->set_total( $cost );
+        } else {
+            $shipping_item = new WC_Order_Item_Shipping();
+            $shipping_item->set_method_id( 'skroutz_marketplace' );
+            $shipping_item->set_method_title( __( 'Skroutz Marketplace shipping', 'codihi-smart-cart-order-sync-for-skroutz' ) );
+            $shipping_item->set_total( $cost );
+            $wc_order->add_item( $shipping_item );
+        }
+        $wc_order->update_meta_data( '_skroutz_shipping_cost', $cost );
+    }
+
+    /**
+     * Keeps the Skroutz amounts exactly as Skroutz sent them when the shop has taxes switched on.
+     *
+     * Skroutz amounts are taken as they are everywhere in this plugin, but WooCommerce adds taxes of its
+     * own on two of them and the order total would no longer match Skroutz:
+     * - the shipping line (WooCommerce always adds the shipping tax on top), and
+     * - the negative "Skroutz Commission" / "Other Skroutz Fees" lines (WooCommerce treats a negative fee
+     *   like a discount and reduces the tax by it, whatever the line's tax status is).
+     * That tax is removed again and the tax lines and totals are rebuilt from the remaining item taxes.
+     * Does nothing when taxes are off (nothing was added) or for an order that already existed.
+     *
+     * @param WC_Order $wc_order Order whose totals were just calculated.
+     * @param bool     $is_new   True when the order was just created.
+     */
+    private static function settle_skroutz_taxes( $wc_order, $is_new ) {
+        if ( ! $is_new ) {
+            return;
+        }
+
+        $changed = false;
+
+        foreach ( $wc_order->get_items( 'fee' ) as $fee_item ) {
+            if ( abs( (float) $fee_item->get_total_tax() ) > 0.0 ) {
+                $fee_item->set_taxes( false );
+                $changed = true;
+            }
+        }
+
+        if ( $wc_order->get_meta( '_skroutz_shipping_cost' ) && (float) $wc_order->get_shipping_tax() > 0 ) {
+            foreach ( $wc_order->get_items( 'shipping' ) as $shipping_item ) {
+                $shipping_item->set_taxes( false );
+            }
+            $changed = true;
+        }
+
+        if ( ! $changed ) {
+            return;
+        }
+
+        // Rebuilds the order's tax lines, cart tax and shipping tax from what the items still carry.
+        $wc_order->update_taxes();
+        $wc_order->calculate_totals( false );
+    }
+
+    /**
+     * Country of a Skroutz address: its ISO country_code when it is a country WooCommerce knows, otherwise Greece.
+     *
+     * @param mixed $addr Skroutz address array (customer.address or shipping_address).
+     * @return string Two-letter country code.
+     */
+    public static function resolve_country( $addr ) {
+        $code = ( is_array( $addr ) && isset( $addr['country_code'] ) && is_scalar( $addr['country_code'] ) ) ? strtoupper( sanitize_text_field( (string) $addr['country_code'] ) ) : '';
+
+        if ( ! preg_match( '/^[A-Z]{2}$/', $code ) ) {
+            return 'GR';
+        }
+        if ( function_exists( 'WC' ) && WC() && isset( WC()->countries ) && WC()->countries ) {
+            $known = WC()->countries->get_countries();
+            if ( is_array( $known ) && ! isset( $known[ $code ] ) ) {
+                return 'GR';
+            }
+        }
+        return $code;
     }
 
     /**
@@ -389,7 +726,7 @@ class Codihi_Skroutz_Free_Webhook {
             $state = 'new';
         }
 
-        if ( ! in_array( $state, array( 'new', 'accepted', 'ready', 'dispatched', 'delivered', 'rejected', 'canceled', 'cancelled', 'expired' ) ) ) {
+        if ( ! in_array( $state, array( 'new', 'accepted', 'ready', 'dispatched', 'delivered', 'rejected', 'canceled', 'cancelled', 'expired' ), true ) ) {
             return;
         }
 
@@ -397,12 +734,46 @@ class Codihi_Skroutz_Free_Webhook {
             $state = 'canceled';
         }
 
-        self::apply_mapped_status_internal( $wc_order, $state, $is_new );
+        // Never undo a decision the merchant took by hand (see status_guard()).
+        $guard = $is_new ? '' : self::status_guard( $wc_order, $state );
+        if ( 'all' === $guard ) {
+            Codihi_Skroutz_Free_Logger::log( "Skroutz state '{$state}' not applied to order {$wc_order->get_id()}: it is already '{$wc_order->get_status()}' in WooCommerce." );
+            return;
+        }
+        if ( 'status' !== $guard ) {
+            self::apply_mapped_status_internal( $wc_order, $state, $is_new );
+        }
 
         // Persist the status first so any core hook it triggers runs before we settle the stock,
         // leaving the Skroutz state as the final authority. Harmless when the caller saves again.
         $wc_order->save();
         self::sync_stock_for_state( $wc_order, $state );
+    }
+
+    /**
+     * Protects orders the merchant has already settled in WooCommerce from late or repeated Skroutz updates.
+     *
+     * - Refunded: never touched, except that a Skroutz cancel / reject / expiry still settles the stock.
+     * - Cancelled: only a Skroutz cancel / reject / expiry is applied. Anything else (accepted, dispatched,
+     *   delivered…) would otherwise take the stock again for an order the merchant has cancelled.
+     * - Completed: not moved back by an earlier-stage state (new, accepted, ready).
+     *
+     * @return string 'all' = change nothing, 'status' = leave the status alone but still settle stock, '' = apply normally.
+     */
+    private static function status_guard( $wc_order, $state ) {
+        $current  = $wc_order->get_status();
+        $negative = in_array( $state, array( 'rejected', 'canceled', 'expired' ), true );
+
+        if ( 'refunded' === $current ) {
+            return $negative ? 'status' : 'all';
+        }
+        if ( 'cancelled' === $current && ! $negative ) {
+            return 'all';
+        }
+        if ( 'completed' === $current && in_array( $state, array( 'new', 'accepted', 'ready' ), true ) ) {
+            return 'status';
+        }
+        return '';
     }
 
     /**
@@ -468,7 +839,7 @@ class Codihi_Skroutz_Free_Webhook {
         
         if ( $map_val === 'none' ) {
             if ( $is_new ) {
-                if ( in_array( $state, array( 'rejected', 'canceled', 'expired' ) ) ) {
+                if ( in_array( $state, array( 'rejected', 'canceled', 'expired' ), true ) ) {
                     $wc_order->set_status( 'cancelled', __( 'Imported from Skroutz API (Default fallback).', 'codihi-smart-cart-order-sync-for-skroutz' ) );
                 } else {
                     $wc_order->set_status( 'on-hold', __( 'Imported from Skroutz API (Default fallback).', 'codihi-smart-cart-order-sync-for-skroutz' ) );

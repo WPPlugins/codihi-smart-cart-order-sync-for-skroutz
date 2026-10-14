@@ -3,10 +3,11 @@
  * Plugin Name: Codihi Smart Cart Order Sync for Skroutz
  * Plugin URI: https://codihi.com/product/codihi-smart-cart-order-sync-for-skroutz/
  * Description: Connect WooCommerce with Skroutz Smart Cart (Orders API).
- * Version: 1.1.9
+ * Version: 1.1.14
  * Author: Codihi
  * Author URI: https://codihi.com/about-me/
  * Text Domain: codihi-smart-cart-order-sync-for-skroutz
+ * Domain Path: /languages
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -19,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once plugin_dir_path( __FILE__ ) . 'includes/codihi-hub/class-codihi-hub.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/codihi-hub/class-codihi-hub-2.php';
 
+/**
+ * Loads the Greek translation bundled in /languages. A language pack from translate.wordpress.org,
+ * when one exists, still wins: WordPress looks in wp-content/languages/plugins first.
+ * Registered before the Premium check so the "Pro is already active" notice is translated too.
+ */
+add_action( 'init', 'codihi_skroutz_free_load_textdomain' );
+if ( ! function_exists( 'codihi_skroutz_free_load_textdomain' ) ) {
+    function codihi_skroutz_free_load_textdomain() {
+        load_plugin_textdomain( 'codihi-smart-cart-order-sync-for-skroutz', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+    }
+}
+
 // Safety Check: If Premium is active, show warning and abort.
 if ( defined( 'CODIHI_SKROUTZ_VERSION' ) || class_exists( 'Codihi_Skroutz_Settings' ) ) {
     add_action( 'admin_notices', 'codihi_skroutz_free_premium_conflict_notice' );
@@ -29,7 +42,7 @@ if ( defined( 'CODIHI_SKROUTZ_VERSION' ) || class_exists( 'Codihi_Skroutz_Settin
     }
 } else {
 
-define( 'CODIHI_SKROUTZ_FREE_VERSION', '1.1.9' );
+define( 'CODIHI_SKROUTZ_FREE_VERSION', '1.1.14' );
 define( 'CODIHI_SKROUTZ_FREE_FILE', __FILE__ );
 define( 'CODIHI_SKROUTZ_FREE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CODIHI_SKROUTZ_FREE_URL', plugin_dir_url( __FILE__ ) );
@@ -49,8 +62,6 @@ function codihi_skroutz_free_declare_hpos_compatibility() {
         \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', CODIHI_SKROUTZ_FREE_FILE, true );
     }
 }
-
-// Textdomain loading is automatically handled by WordPress for plugins on WP.org
 
 // Initialization
 function codihi_skroutz_free_init() {

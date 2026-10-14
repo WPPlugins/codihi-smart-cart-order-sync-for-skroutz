@@ -12,7 +12,31 @@ class Codihi_Skroutz_Free_Settings {
     public static function init() {
         add_action( 'admin_menu', array( __CLASS__, 'add_settings_page' ) );
         add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
+        add_action( 'admin_post_codihi_skroutz_free_regenerate_secret', array( __CLASS__, 'handle_regenerate_secret' ) );
         add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_settings_assets' ) );
+    }
+
+    /**
+     * "Generate new secret" button: replaces the Webhook Secret with a fresh random one.
+     * The old Webhook URL stops working immediately, so the admin has to paste the new one into Skroutz.
+     */
+    public static function handle_regenerate_secret() {
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_die( esc_html__( 'You are not allowed to do this.', 'codihi-smart-cart-order-sync-for-skroutz' ), '', array( 'response' => 403 ) );
+        }
+        check_admin_referer( 'codihi_skroutz_free_regenerate_secret' );
+
+        update_option( 'codihi_skroutz_free_webhook_secret', wp_generate_password( 32, false ) );
+
+        wp_safe_redirect( add_query_arg(
+            array(
+                'page'            => 'codihi-skroutz-settings',
+                'tab'             => 'settings',
+                'codihi_skroutz_free_secret_renewed' => '1',
+            ),
+            admin_url( 'admin.php' )
+        ) );
+        exit;
     }
 
     public static function add_settings_page() {
@@ -139,6 +163,18 @@ class Codihi_Skroutz_Free_Settings {
         );
     }
 
+    /**
+     * Warns when the shop has taxes on but prices entered WITHOUT tax: WooCommerce then adds VAT on top of the
+     * Skroutz amounts, which already include VAT, and order totals no longer match Skroutz.
+     */
+    private static function render_tax_notice() {
+        if ( ! function_exists( 'wc_tax_enabled' ) || ! wc_tax_enabled() || 'yes' === get_option( 'woocommerce_prices_include_tax' ) ) {
+            return;
+        }
+
+        echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Skroutz sends amounts that already include VAT, but WooCommerce is set to prices entered WITHOUT tax. It therefore adds VAT on top of every Skroutz amount and the order totals come out higher than what Skroutz reports. In WooCommerce → Settings → Tax, set "Prices entered with tax" to "Yes, I will enter prices inclusive of tax" (this changes how prices are entered for the whole store).', 'codihi-smart-cart-order-sync-for-skroutz' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=tax' ) ) . '">' . esc_html__( 'Open the tax settings', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</a></p></div>';
+    }
+
     public static function render_settings_page() {
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
             return;
@@ -169,6 +205,7 @@ class Codihi_Skroutz_Free_Settings {
                 <span style="background:#f0f0f1; color:#50575e; font-size:12px; font-weight:600; padding:3px 10px; border-radius:12px; border:1px solid #dcdcde;">Free</span>
             </h1>
 
+            <?php self::render_tax_notice(); ?>
             <h2 class="nav-tab-wrapper" style="margin-bottom: 20px;">
                 <a href="?page=codihi-skroutz-settings&tab=settings" class="nav-tab <?php echo $active_tab == 'settings' ? 'nav-tab-active' : ''; ?>"><span class="dashicons dashicons-admin-settings" style="margin-top:4px;"></span> <?php esc_html_e( 'Settings', 'codihi-smart-cart-order-sync-for-skroutz' ); ?></a>
                 <a href="?page=codihi-skroutz-settings&tab=manual" class="nav-tab <?php echo $active_tab == 'manual' ? 'nav-tab-active' : ''; ?>"><span class="dashicons dashicons-book" style="margin-top:4px;"></span> <?php esc_html_e( 'User Manual (Instructions)', 'codihi-smart-cart-order-sync-for-skroutz' ); ?></a>
@@ -242,6 +279,13 @@ class Codihi_Skroutz_Free_Settings {
                         <td>
                             <input type="text" name="codihi_skroutz_free_webhook_secret" value="<?php echo esc_attr( $secret ); ?>" style="width: 100%; max-width: 400px;" />
                             <p class="description"><?php echo wp_kses_post( __( 'Set a random code (e.g. <code>my_secret_123</code>) to protect the Webhook URL.', 'codihi-smart-cart-order-sync-for-skroutz' ) ); ?></p>
+                            <p>
+                                <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=codihi_skroutz_free_regenerate_secret' ), 'codihi_skroutz_free_regenerate_secret' ) ); ?>" class="button" onclick="return confirm( <?php echo esc_attr( wp_json_encode( __( 'Generate a new Webhook Secret? The current Webhook URL stops working immediately, so you must paste the new one into the Skroutz Merchants Panel.', 'codihi-smart-cart-order-sync-for-skroutz' ) ) ); ?> );"><?php esc_html_e( 'Generate new secret', 'codihi-smart-cart-order-sync-for-skroutz' ); ?></a>
+                            </p>
+                            <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only confirmation flag after the nonce-protected redirect. ?>
+                            <?php if ( isset( $_GET['codihi_skroutz_free_secret_renewed'] ) ) : ?>
+                                <p style="color:#d63638; font-weight:600;"><?php esc_html_e( 'A new Webhook Secret was generated. Copy the Webhook URL below into the Skroutz Merchants Panel now, because the old URL no longer works.', 'codihi-smart-cart-order-sync-for-skroutz' ); ?></p>
+                            <?php endif; ?>
                         </td>
                     </tr>
 
@@ -414,7 +458,7 @@ class Codihi_Skroutz_Free_Settings {
                     <p>Η επικοινωνία του καταστήματός σας με το Skroutz βασίζεται σε δύο βασικούς πυλώνες: Το <strong>API</strong> και το <strong>Webhook</strong>.</p>
                     <ul style="list-style-type: disc; margin-left:20px;">
                         <li><strong>Skroutz API Token:</strong> Είναι το μυστικό "κλειδί" που επιτρέπει στο κατάστημά σας να λαμβάνει στοιχεία από το Skroutz (π.χ. πλήρη δεδομένα παραγγελίας). Θα το βρείτε μέσα στο Merchant Panel του Skroutz, στην ενότητα API.</li>
-                        <li><strong>Webhook URL:</strong> Είναι ο "σταθμός" λήψης νέων παραγγελιών. Το Skroutz μόλις λάβει μια νέα παραγγελία, στέλνει "χτυπήματα" (ειδοποιήσεις) στο δικό σας Webhook URL για να τη μεταφέρει άμεσα στο WooCommerce σας. Αντιγράψτε το από το πεδίο «Webhook URL» της καρτέλας Connection και επικολλήστε το στο Skroutz.</li>
+                        <li><strong>Webhook URL:</strong> Είναι ο "σταθμός" λήψης νέων παραγγελιών. Το Skroutz μόλις λάβει μια νέα παραγγελία, στέλνει "χτυπήματα" (ειδοποιήσεις) στο δικό σας Webhook URL για να τη μεταφέρει άμεσα στο WooCommerce σας. Αντιγράψτε το από το πεδίο «Webhook URL» της καρτέλας «Σύνδεση» (Connection) και επικολλήστε το στο Skroutz.</li>
                         <li><strong>Webhook Secret:</strong> Για λόγους υψίστης ασφαλείας, ορίζετε έναν τυχαίο κωδικό. Αυτός ο κωδικός εξασφαλίζει ότι οποιαδήποτε παραγγελία έρχεται στο Webhook σας, προέρχεται *αποκλειστικά* από το Skroutz και όχι από κάποιον κακόβουλο χρήστη.</li>
                     </ul>
 
@@ -422,19 +466,19 @@ class Codihi_Skroutz_Free_Settings {
                     <p>Για να μπορεί το WooCommerce να "καταλάβει" ποια προϊόντα αγοράστηκαν μέσω του Skroutz, ώστε να κατεβάσει το απόθεμα (Stock) τους, χρειάζεται έναν κοινό κωδικό.</p>
                     <ul style="list-style-type: disc; margin-left:20px;">
                         <li><strong>Unique ID (Τρόπος Αναζήτησης):</strong> Συνήθως τα προϊόντα στο Skroutz αντιστοιχίζονται με βάση το <strong>SKU</strong> ή το <strong>Product ID</strong>. Αν επιλέξετε <em>"Έξυπνη Ταυτοποίηση (Smart Match)"</em>, το πρόσθετο θα δοκιμάσει να βρει το προϊόν ελέγχοντας κατά σειρά: το Custom Meta (αν έχει οριστεί), έπειτα το SKU, το Post ID του WordPress, το EAN και τέλος το MPN.</li>
-                        <li><strong>Παραλλαγές (ρούχα, παπούτσια κ.λπ.):</strong> Δεν χρειάζεται καμία ξεχωριστή ρύθμιση. Το Skroutz στέλνει σε κάθε γραμμή παραγγελίας τον δικό της κωδικό (<code>shop_uid</code>), δηλαδή το SKU / αναγνωριστικό της συγκεκριμένης παραλλαγής — όχι του γονικού προϊόντος. Αρκεί κάθε παραλλαγή στο WooCommerce να έχει το δικό της μοναδικό SKU (ή Custom Meta) που να ταιριάζει με αυτό που στέλνετε στο feed σας, και το απόθεμα δεσμεύεται αυτόματα από τη σωστή παραλλαγή μέσω της «Αναζήτησης» πιο πάνω.</li>
+                        <li><strong>Παραλλαγές (ρούχα, παπούτσια κ.λπ.):</strong> Δεν χρειάζεται καμία ξεχωριστή ρύθμιση. Το Skroutz στέλνει σε κάθε γραμμή παραγγελίας το <code>shop_uid</code> (το προϊόν) και, για προϊόντα με μέγεθος, το <code>shop_variation_uid</code> (η παραλλαγή). Όταν υπάρχει <code>shop_variation_uid</code>, το plugin ψάχνει πρώτα την ίδια την παραλλαγή με τον τύπο αναγνωριστικού που έχετε επιλέξει (SKU, ID ή Custom Meta) και ελέγχει ότι ανήκει στο σωστό προϊόν, ώστε το απόθεμα να μειώνεται στο σωστό νούμερο. Αρκεί κάθε παραλλαγή στο WooCommerce να έχει το δικό της μοναδικό SKU (ή Custom Meta) που να ταιριάζει με αυτό που στέλνετε στο feed σας. Αν το <code>shop_uid</code> του feed σας είναι ήδη το SKU της παραλλαγής, λειτουργεί όπως πριν.</li>
                     </ul>
 
                     <h2 style="margin-top:40px; color:#0073aa; font-size:22px;"><span class="dashicons dashicons-update"></span> 3. Διαχείριση Αποθέματος (Stock)</h2>
                     <p>Η φιλοσοφία του αποθέματος ακολουθεί απόλυτα την εργοστασιακή λογική του WooCommerce για να αποφευχθούν "διπλο-εγγραφές" και σφάλματα. Το πρόσθετο ΔΕΝ στέλνει το απόθεμα του WooCommerce πίσω στο Skroutz· το απόθεμα στο Skroutz το ενημερώνετε όπως ήδη κάνετε (π.χ. μέσω του XML feed):</p>
                     <ul style="list-style-type: disc; margin-left:20px;">
                         <li>Μόλις μπει μια παραγγελία (Κατάσταση: Νέα), το απόθεμα <strong>δεσμεύεται αυτόματα</strong> ακριβώς όπως γίνεται με τις κανονικές παραγγελίες στο E-shop σας.</li>
-                        <li>Αν η παραγγελία απορριφθεί ή ακυρωθεί στο Skroutz, το απόθεμα <strong>επιστρέφει αυτόματα</strong> πίσω στο προϊόν σας, όποια κατάσταση κι αν έχετε ορίσει στο Status Map (προεπιλογή: "Ακυρωμένη").</li>
+                        <li>Αν η παραγγελία απορριφθεί ή ακυρωθεί στο Skroutz, το απόθεμα <strong>επιστρέφει αυτόματα</strong> πίσω στο προϊόν σας, όποια κατάσταση κι αν έχετε ορίσει στην καρτέλα «Καταστάσεις» (Status Map) (προεπιλογή: "Ακυρωμένη").</li>
                         <li><strong>ΠΡΟΣΟΧΗ:</strong> Όταν διαγράφετε εντελώς μια παραγγελία (Αποστολή στον Κάδο), το WooCommerce *δεν* επιστρέφει το απόθεμα.</li>
                     </ul>
 
                     <h2 style="margin-top:40px; color:#0073aa; font-size:22px;"><span class="dashicons dashicons-lock"></span> 4. Τι περιλαμβάνει η Free έκδοση</h2>
-                    <p>Η Free έκδοση καλύπτει πλήρως την <strong>εισαγωγή</strong> παραγγελιών Skroutz στο WooCommerce (μέσω Webhook), τη διαχείριση αποθέματος, την αντιστοίχιση προϊόντων, τα email ειδοποιήσεων, και το Auto Complete. Η <strong>ενεργή διαχείριση</strong> της παραγγελίας προς το Skroutz (Αποδοχή, Απόρριψη, Vouchers, Auto Accept, Manual Import, Auto Sync) είναι διαθέσιμη στην <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener"><strong>Pro έκδοση</strong></a>, που είναι ξεχωριστό πρόσθετο. Το πλαίσιο «Available in Pro» στην καρτέλα Ρυθμίσεις συνοψίζει τι περιλαμβάνει.<?php if ( $hide_pro_panel ) : ?> Το έχετε κλείσει· <a href="<?php echo esc_url( self::get_pro_panel_toggle_url( 'show' ) ); ?>">εμφάνιση ξανά</a>.<?php endif; ?></p>
+                    <p>Η Free έκδοση καλύπτει πλήρως την <strong>εισαγωγή</strong> παραγγελιών Skroutz στο WooCommerce (μέσω Webhook), τη διαχείριση αποθέματος, την αντιστοίχιση προϊόντων, τα email ειδοποιήσεων, και το Auto Complete. Η <strong>ενεργή διαχείριση</strong> της παραγγελίας προς το Skroutz (Αποδοχή, Απόρριψη, Vouchers, Auto Accept, Manual Import, Auto Sync) είναι διαθέσιμη στην <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener"><strong>Pro έκδοση</strong></a>, που είναι ξεχωριστό πρόσθετο. Το πλαίσιο «Διαθέσιμο στην Pro» (Available in Pro) στην καρτέλα Ρυθμίσεις συνοψίζει τι περιλαμβάνει.<?php if ( $hide_pro_panel ) : ?> Το έχετε κλείσει· <a href="<?php echo esc_url( self::get_pro_panel_toggle_url( 'show' ) ); ?>">εμφάνιση ξανά</a>.<?php endif; ?></p>
 
                     <hr style="margin-top:40px; margin-bottom:20px; border-top: 1px solid #ccd0d4;">
                     <p style="color: #646970; font-size:14px; text-align:center;"><em>Ανάπτυξη & Υποστήριξη: <strong>Codihi.com</strong> — <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener">Δείτε την Pro έκδοση</a></em></p>
@@ -455,7 +499,7 @@ class Codihi_Skroutz_Free_Settings {
                     <p>To know which of your products were bought on Skroutz, and reduce their stock, WooCommerce needs a code that both sides share.</p>
                     <ul style="list-style-type: disc; margin-left:20px;">
                         <li><strong>Unique ID (how products are matched):</strong> products are usually matched by <strong>SKU</strong> or <strong>Product ID</strong>. With <em>Smart Match</em>, the plugin tries, in order: the Custom Meta field (if set), the SKU, the WordPress Post ID, the EAN and finally the MPN.</li>
-                        <li><strong>Variations (clothes, shoes, etc.):</strong> no extra setting is needed. Skroutz sends each order line with its own code (<code>shop_uid</code>), which is the SKU / identifier of that exact variation, not of the parent product. As long as every variation in WooCommerce has its own unique SKU (or Custom Meta) matching what you send in your feed, the stock is taken from the right variation.</li>
+                        <li><strong>Variations (clothes, shoes, etc.):</strong> no extra setting is needed. For every order line Skroutz sends the <code>shop_uid</code> (the product) and, for items with a size, the <code>shop_variation_uid</code> (the variation). When a <code>shop_variation_uid</code> is present the plugin first looks up the variation itself, using the identifier type you chose (SKU, ID or Custom Meta), and checks that it belongs to the matched product, so the stock of the right size is reduced. Every variation in WooCommerce needs its own unique SKU (or Custom Meta) matching what you send in your feed. If your feed already uses the variation SKU as <code>shop_uid</code>, it works as before.</li>
                     </ul>
 
                     <h2 style="margin-top:40px; color:#0073aa; font-size:22px;"><span class="dashicons dashicons-update"></span> 3. Stock Handling</h2>
