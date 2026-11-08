@@ -141,7 +141,13 @@ if ( ! class_exists( 'Codihi_Hub_2' ) ) {
                 . '.codihi-hub__links a.is-ghost{background:transparent;color:#7dd3fc;border:1px solid rgba(125,211,252,.4)}'
                 . '.codihi-hub__price{font-size:15px;font-weight:700;color:#fff}'
                 . '.codihi-hub__price s{color:#64748b;font-weight:400;font-size:12px;margin-right:6px}'
-                . '.codihi-hub__price.is-free{color:#34d399}';
+                . '.codihi-hub__price.is-free{color:#34d399}'
+                // Custom Plugin card: gradient border + glow so it stands apart from the products.
+                . '.codihi-hub__card.is-custom{border:1px solid transparent;background:linear-gradient(160deg,rgba(46,22,84,.92),rgba(12,38,62,.92)) padding-box,linear-gradient(135deg,#a855f7,#38bdf8) border-box;box-shadow:0 0 28px rgba(168,85,247,.22),0 0 46px rgba(56,189,248,.1)}'
+                . '.codihi-hub__card.is-custom .codihi-hub__name::before{content:"\2726";margin-right:7px;background:linear-gradient(90deg,#a855f7,#38bdf8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}'
+                . '.codihi-hub__card.is-custom .codihi-hub__badge{background:linear-gradient(90deg,#a855f7,#38bdf8);color:#0b0f19}'
+                . '.codihi-hub__card.is-custom .codihi-hub__desc{color:#cbd5e1}'
+                . '.codihi-hub__card.is-custom .codihi-hub__price{font-size:18px;background:linear-gradient(90deg,#c084fc,#7dd3fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;align-self:flex-start}';
         }
 
         /* ---------------------------------------------------------------------------------
@@ -483,6 +489,7 @@ if ( ! class_exists( 'Codihi_Hub_2' ) ) {
                     · <a href="<?php echo esc_url( $refresh_url ); ?>"><?php echo esc_html( self::t( 'Refresh list', 'Ανανέωση λίστας' ) ); ?></a>
                 </p>
                 <div class="codihi-hub__grid">
+                    <?php self::render_custom_card(); ?>
                     <?php foreach ( $catalog as $product ) : ?>
                         <?php
                         $have = ( '' !== $product['slug'] && isset( $inst_slugs[ $product['slug'] ] ) ) || isset( $inst_names[ strtolower( trim( $product['name'] ) ) ] );
@@ -513,6 +520,31 @@ if ( ! class_exists( 'Codihi_Hub_2' ) ) {
                             </div>
                         </div>
                     <?php endforeach; ?>
+                </div>
+            </div>
+            <?php
+        }
+
+        /**
+         * "Custom plugin" card first in the catalog: a made-to-order service, not a shop product,
+         * so it is built here and always shown, whatever the catalog fetch returned.
+         */
+        private static function render_custom_card() {
+            $el      = 'el' === self::t( 'en', 'el' );
+            $base    = $el ? 'https://codihi.com/el/' : 'https://codihi.com/';
+            $contact = self::shop_link( $base . 'contact/' );
+            $chat    = self::shop_link( $base . '#ai-chat' ); // The theme opens the AI chat on #ai-chat.
+            ?>
+            <div class="codihi-hub__card is-custom">
+                <div class="codihi-hub__head">
+                    <h3 class="codihi-hub__name"><?php echo esc_html( self::t( 'Custom Plugin', 'Custom Plugin' ) ); ?></h3>
+                    <span class="codihi-hub__badge"><?php echo esc_html( self::t( 'Made to order', 'Κατά παραγγελία' ) ); ?></span>
+                </div>
+                <p class="codihi-hub__desc"><?php echo esc_html( self::t( 'Need something no plugin does yet? We build a WordPress / WooCommerce plugin for your exact needs, and we can start right away: send us your specifications, or describe what you want to the AI assistant on codihi.com and it will help you put them together.', 'Χρειάζεστε κάτι που δεν το κάνει κανένα plugin; Φτιάχνουμε plugin για WordPress / WooCommerce ακριβώς για τις ανάγκες σας, και ξεκινάμε άμεσα: στείλτε μας τις προδιαγραφές σας, ή περιγράψτε τι θέλετε στον AI βοηθό του codihi.com και θα σας βοηθήσει να τις διαμορφώσετε.' ) ); ?></p>
+                <span class="codihi-hub__price"><?php echo esc_html( self::t( 'from €90', 'από 90 €' ) ); ?></span>
+                <div class="codihi-hub__links">
+                    <a href="<?php echo esc_url( $contact ); ?>" target="_blank" rel="noopener"><?php echo esc_html( self::t( 'Send your specifications', 'Στείλτε προδιαγραφές' ) ); ?></a>
+                    <a class="is-ghost" href="<?php echo esc_url( $chat ); ?>" target="_blank" rel="noopener"><?php echo esc_html( self::t( 'Ask the AI assistant', 'Ρωτήστε τον AI βοηθό' ) ); ?></a>
                 </div>
             </div>
             <?php

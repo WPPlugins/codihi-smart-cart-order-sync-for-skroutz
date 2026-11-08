@@ -23,9 +23,9 @@ class Codihi_Skroutz_Free_Admin {
 
         // Order List Filter
         add_action( 'restrict_manage_posts', array( __CLASS__, 'add_skroutz_filter' ) );
-        add_action( 'woocommerce_order_list_table_restrict_manage_posts', array( __CLASS__, 'add_skroutz_filter' ) );
+        add_action( 'woocommerce_order_list_table_restrict_manage_orders', array( __CLASS__, 'add_skroutz_filter' ) );
         add_action( 'pre_get_posts', array( __CLASS__, 'handle_skroutz_filter' ) );
-        add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', array( __CLASS__, 'handle_hpos_skroutz_filter' ), 10, 2 );
+        add_filter( 'woocommerce_order_list_table_prepare_items_query_args', array( __CLASS__, 'handle_hpos_list_table_filter' ) );
     }
 
     /**
@@ -272,10 +272,18 @@ class Codihi_Skroutz_Free_Admin {
         }
     }
 
+    /**
+     * Posts storage orders list: "Only Skroutz" and sorting by the Skroutz column. Only the list's own
+     * query: other queries on the page (widgets, other plugins) stay untouched.
+     */
     public static function handle_skroutz_filter( $query ) {
         global $pagenow, $typenow;
+        if ( ! is_admin() || ! $query->is_main_query() || 'edit.php' !== $pagenow || 'shop_order' !== $typenow ) {
+            return;
+        }
+
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only order-list filter (like core's own list-table query vars), no data is written.
-        if ( 'edit.php' === $pagenow && 'shop_order' === $typenow && isset( $_GET['codihi_skroutz_free_filter'] ) && sanitize_text_field( wp_unslash( $_GET['codihi_skroutz_free_filter'] ) ) === 'yes' ) {
+        if ( isset( $_GET['codihi_skroutz_free_filter'] ) && sanitize_text_field( wp_unslash( $_GET['codihi_skroutz_free_filter'] ) ) === 'yes' ) {
             $meta_query = $query->get( 'meta_query' );
             if ( ! is_array( $meta_query ) ) {
                 $meta_query = array();
@@ -284,24 +292,43 @@ class Codihi_Skroutz_Free_Admin {
                 'key'   => '_is_skroutz_order',
                 'value' => 'yes',
             );
-            $query->set( 'meta_query', $meta_query );
+            $query->set( 'meta_query', $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- the orders list filter needs it.
         }
 
-        if ( 'edit.php' === $pagenow && 'shop_order' === $typenow && $query->get('orderby') === 'is_skroutz' ) {
-            $query->set( 'meta_key', '_is_skroutz_order' );
-            $query->set( 'orderby', 'meta_value' );
+        // Sort by the Skroutz meta with a LEFT JOIN (sort_by_skroutz_clauses()): meta_key/orderby meta_value
+        // would drop every order without the meta, so the list showed only Skroutz orders.
+        if ( $query->get( 'orderby' ) === 'is_skroutz' ) {
+            $query->set( 'orderby', 'date' );
+            $query->set( 'codihi_skroutz_free_sort', 'ASC' === strtoupper( (string) $query->get( 'order' ) ) ? 'ASC' : 'DESC' );
+            add_filter( 'posts_clauses', array( __CLASS__, 'sort_by_skroutz_clauses' ), 10, 2 );
         }
     }
 
-    public static function handle_hpos_skroutz_filter( $query, $query_vars ) {
+    public static function sort_by_skroutz_clauses( $clauses, $query ) {
+        global $wpdb;
+        $order = $query->get( 'codihi_skroutz_free_sort' );
+        if ( ! in_array( $order, array( 'ASC', 'DESC' ), true ) ) {
+            return $clauses;
+        }
+        $clauses['join']   .= $wpdb->prepare( " LEFT JOIN {$wpdb->postmeta} AS codihi_skroutz_free_sort ON ( codihi_skroutz_free_sort.post_id = {$wpdb->posts}.ID AND codihi_skroutz_free_sort.meta_key = %s )", '_is_skroutz_order' );
+        $clauses['orderby'] = "codihi_skroutz_free_sort.meta_value {$order}, {$wpdb->posts}.post_date DESC";
+        return $clauses;
+    }
+
+    /**
+     * HPOS orders screen: "Only Skroutz" (pre_get_posts above only runs for the posts storage).
+     */
+    public static function handle_hpos_list_table_filter( $args ) {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only order-list filter (like core's own list-table query vars), no data is written.
-        if ( isset( $_GET['codihi_skroutz_free_filter'] ) && sanitize_text_field( wp_unslash( $_GET['codihi_skroutz_free_filter'] ) ) === 'yes' ) {
-            $query['meta_query'][] = array(
-                'key'     => '_is_skroutz_order',
-                'value'   => 'yes',
-                'compare' => '='
+        if ( is_array( $args ) && isset( $_GET['codihi_skroutz_free_filter'] ) && 'yes' === sanitize_text_field( wp_unslash( $_GET['codihi_skroutz_free_filter'] ) ) ) {
+            if ( ! isset( $args['meta_query'] ) || ! is_array( $args['meta_query'] ) ) {
+                $args['meta_query'] = array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- the orders list filter needs it.
+            }
+            $args['meta_query'][] = array(
+                'key'   => '_is_skroutz_order',
+                'value' => 'yes',
             );
         }
-        return $query;
+        return $args;
     }
 }

@@ -3,7 +3,7 @@ Contributors: panosrekou
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.14
+Stable tag: 1.1.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: skroutz, woocommerce, marketplace, orders, webhook
@@ -32,6 +32,8 @@ This plugin allows merchants to:
 
 *(Upgrade to the Premium version for one-click Courier Vouchers generation, automatic invoice uploading to Skroutz, and full Skroutz Last Mile integration.)*
 
+**Documentation:** [step-by-step setup guide](https://codihi.com/guide-skroutz-smart-cart/) and [what to check when orders are not arriving](https://codihi.com/skroutz-smart-cart-orders-not-arriving/).
+
 **Ελληνικά (Greek)**
 
 Το **Codihi Smart Cart Order Sync for Skroutz** συνδέει το WooCommerce κατάστημά σας με το Skroutz Smart Cart (Orders API). Μόλις μια παραγγελία δημιουργηθεί ή αλλάξει κατάσταση στο Skroutz, το plugin δημιουργεί ή ενημερώνει αυτόματα την αντίστοιχη παραγγελία στο WooCommerce — χωρίς χειροκίνητη καταχώριση. Το Skroutz είναι ανεξάρτητη πλατφόρμα· το plugin είναι ανεπίσημη ενσωμάτωση τρίτου και δεν συνδέεται με το Skroutz.
@@ -47,6 +49,8 @@ This plugin allows merchants to:
 * Διεπαφή και ενσωματωμένο εγχειρίδιο στα ελληνικά, συμβατότητα με HPOS.
 
 **Γρήγορη εκκίνηση:** Codihi Plugins → Skroutz Orders → Connection & Security. Επικολλήστε το API Token από το Skroutz Merchants Panel (ενότητα API), αντιγράψτε το Webhook URL και βάλτε το στο πεδίο Webhook URL του Merchants Panel. Η αποδοχή/απόρριψη των παραγγελιών και τα vouchers γίνονται από το Merchants Panel. Η Premium έκδοση προσθέτει δημιουργία vouchers, αυτόματη αποστολή παραστατικών και πλήρη ενσωμάτωση Skroutz Last Mile.
+
+**Οδηγοί στα ελληνικά:** [ρύθμιση βήμα βήμα](https://codihi.com/el/guide-skroutz-smart-cart/) και [τι ελέγχετε όταν δεν έρχονται παραγγελίες](https://codihi.com/el/skroutz-smart-cart-orders-not-arriving/).
 
 == Installation ==
 
@@ -90,13 +94,13 @@ No. Orders are recognised by their Skroutz order code, and while one delivery of
 The customer address, line items and Skroutz fees are written only when the order is created. Later webhooks for the same order update the Skroutz details, the order status (according to your Status Mapping) and the stock. Your manual edits to the address or items are kept.
 
 = Is the Skroutz shipping cost added to the order? =
-Yes, for orders you ship yourself. Skroutz only sends a shipping cost for those orders. It is added to the new WooCommerce order as a shipping line named "Skroutz Marketplace shipping", so the total is goods plus shipping minus the Skroutz commission and fees. If your shop has taxes switched on, any shipping tax WooCommerce would add on top is removed again so the amount stays as Skroutz sent it. Orders fulfilled by Skroutz have no shipping line.
+Yes, for orders you ship yourself. Skroutz only sends a shipping cost for those orders. It is added to the new WooCommerce order as a shipping line named "Skroutz Marketplace shipping", so the total is goods plus shipping minus the Skroutz commission and fees. With taxes switched on it is kept as net + VAT, so the amount stays as Skroutz sent it. Orders fulfilled by Skroutz have no shipping line.
 
 = Which courier and payment details does the plugin show? =
 The "Skroutz Marketplace" box on the order shows the courier, the tracking codes, the number of parcels, a link to the courier voucher, the dispatch deadline (in red once it has passed and the order is not shipped yet), the time you must accept a new order by, and the payment method. Cash on delivery orders are marked "not paid yet". The details are refreshed on every Skroutz update. The plugin shows the voucher that Skroutz provides; creating vouchers is part of the Premium version.
 
-= The order total in WooCommerce is higher than in Skroutz. Why? =
-Skroutz amounts already include VAT. If your shop has taxes switched on but "Prices entered with tax" set to "No, I will enter prices exclusive of tax", WooCommerce treats the Skroutz amounts as net and adds VAT on top, so the total is higher. In WooCommerce → Settings → Tax choose "Yes, I will enter prices inclusive of tax" (this changes how prices are entered for the whole store). The settings page of this plugin shows a warning in that situation. With taxes switched off, or with prices entered inclusive of tax, the total is goods plus shipping minus commission and fees, and no tax is added to the commission or the shipping line.
+= Does WooCommerce add VAT on top of the Skroutz prices? =
+No. Skroutz amounts already include VAT. With taxes switched on, each product line and the Skroutz shipping line are kept as net + VAT at your shop's own rate, so the order total stays exactly the Skroutz amount (for example 88,90 € = 71,69 € + 17,21 € VAT) and the VAT has its own line for your invoices. The Skroutz commission and fee lines carry no VAT. "Recalculate" in the order screen gives the same total. With taxes switched off the amounts are kept as Skroutz sent them. Orders imported before version 1.1.17 are left as they are.
 
 = What happens when a customer asks for an invoice? =
 Skroutz sends the invoice details with the order. The plugin saves the document type (receipt, invoice, invoice for article 39a VAT exemption, or EU cross-border VIES invoice), the company, VAT number, tax office and activity on the order, and on a new order it uses the company and the invoice address as the billing details (the shipping address stays the customer's delivery address). A note is added to the order, and the "Skroutz Marketplace" box shows the document, company, VAT number and tax office. Values you have already entered on the order are never overwritten. The plugin does not issue the invoice itself.
@@ -127,6 +131,8 @@ The WooCommerce orders list has a Skroutz column with an icon that shows the Skr
 2. The API Token is valid and the Webhook Secret is not empty (an empty secret rejects all requests).
 3. Your site is reachable from the internet and the REST API is not blocked: open `/wp-json/` on your site, and check security plugins, firewalls (WAF), CDN rules, maintenance mode and password-protection (HTTP authentication) for that address.
 4. Turn on "Enable logging" in the settings and look at WooCommerce → Status → Logs (source "smart-cart"). Every webhook that reaches the plugin is logged; if nothing appears, the request is being blocked on the way or rejected because the token in the URL does not match your Webhook Secret (Skroutz then reports an HTTP 401).
+
+A longer checklist, with what each HTTP error code means, is in the article [Skroutz Smart Cart orders are not arriving in WooCommerce](https://codihi.com/skroutz-smart-cart-orders-not-arriving/).
 
 = Where are the logs? =
 Enable logging in the plugin settings. Entries are written with the WooCommerce logger and are visible under WooCommerce → Status → Logs (source: "smart-cart"). Leave logging off when you don't need it.
@@ -178,6 +184,27 @@ When an administrator opens the "Codihi Plugins" overview page in wp-admin, the 
 This service is provided by Codihi: [Terms of Use](https://codihi.com/terms-and-conditions/), [Privacy Policy](https://codihi.com/privacy-policy/).
 
 == Changelog ==
+
+= 1.1.18 =
+* Fixed: VAT was still added on top of the Skroutz price (e.g. 11,99 € became 11,99 € + 2,88 € VAT). The plugin wrote the Skroutz price on a copy of the order line that WooCommerce hands out, so the order kept the shop's own price, taxed it, and the net + VAT split never ran. It now writes on the order's own line: the Skroutz price (VAT included) is the line's final amount, split into net + VAT, and the order total is what the customer paid.
+* Fixed: without HPOS, sorting the orders list by the Skroutz column hid every non-Skroutz order. All orders now stay in the list.
+* Fixed: without HPOS, the "Skroutz orders only" filter also filtered other lists of the same page; it now filters only the orders list.
+* Fixed: with HPOS, the "Skroutz orders only" filter did not show above the orders list and did not filter. It now shows and filters.
+* Fixed: with the Pro version also active, this plugin could miss it (depending on the order WordPress loads plugin folders) and keep running. It then answered the Skroutz webhook with its own key and refused the Pro version's orders. It now checks again once all plugins are loaded and pauses itself.
+* Fixed: every Skroutz order has the made-up address skroutz_<code>@skroutz.gr, and WooCommerce sent every customer email there (bounces on the shop's server, order details to a domain that is not the customer's). Customer emails to that address are no longer sent. Store emails are not affected.
+
+= 1.1.17 =
+* Fixed: WooCommerce added its own VAT on top of the Skroutz prices, which already include VAT, in every shop with taxes switched on (e.g. 88,90 € became 110,24 €), whatever "Prices entered with tax" says. Each line the plugin adds (products and the Skroutz shipping line) is now kept as net + VAT at the shop's own rate, once, when the order is imported: the total is exactly the Skroutz amount (88,90 € = 71,69 € + 17,21 € VAT), the VAT has its own line, so invoices and myDATA get the right VAT, and "Recalculate" in the order screen gives the same total. Orders imported earlier are left as they are.
+* Fixed: the "Skroutz Commission" / "Other Skroutz Fees" lines never carry VAT, also after "Recalculate".
+* Removed: the settings warning that asked to switch WooCommerce to "Prices entered with tax". It is no longer needed, and the VAT was added on top with either setting. The FAQ entry was updated.
+
+= 1.1.16 =
+* Fixed: the "Only Skroutz" filter of the orders list did nothing with WooCommerce's HPOS order storage.
+* Changed: the "Available in Pro" panel says that the Pro version prints with the Codihi Print Agent (no browser needed) instead of QZ Tray.
+
+= 1.1.15 =
+* Changed: the "Available in Pro" panel and the User Manual now mention automatic printing, which the Pro version gained (vouchers on the thermal printer, order sheets on the normal printer). Nothing changes in how this plugin works.
+* Changed: the shared "Codihi Plugins" overview page shows a "Custom Plugin" card (made-to-order plugins, with links to codihi.com).
 
 = 1.1.14 =
 * Added: a warning on the settings page when WooCommerce has taxes on but prices entered without tax. Skroutz amounts already include VAT, so WooCommerce would add VAT on top and the order totals would be higher than in Skroutz. A matching FAQ entry was added.

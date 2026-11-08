@@ -163,18 +163,6 @@ class Codihi_Skroutz_Free_Settings {
         );
     }
 
-    /**
-     * Warns when the shop has taxes on but prices entered WITHOUT tax: WooCommerce then adds VAT on top of the
-     * Skroutz amounts, which already include VAT, and order totals no longer match Skroutz.
-     */
-    private static function render_tax_notice() {
-        if ( ! function_exists( 'wc_tax_enabled' ) || ! wc_tax_enabled() || 'yes' === get_option( 'woocommerce_prices_include_tax' ) ) {
-            return;
-        }
-
-        echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Skroutz sends amounts that already include VAT, but WooCommerce is set to prices entered WITHOUT tax. It therefore adds VAT on top of every Skroutz amount and the order totals come out higher than what Skroutz reports. In WooCommerce → Settings → Tax, set "Prices entered with tax" to "Yes, I will enter prices inclusive of tax" (this changes how prices are entered for the whole store).', 'codihi-smart-cart-order-sync-for-skroutz' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=tax' ) ) . '">' . esc_html__( 'Open the tax settings', 'codihi-smart-cart-order-sync-for-skroutz' ) . '</a></p></div>';
-    }
-
     public static function render_settings_page() {
         if ( ! current_user_can( 'manage_woocommerce' ) ) {
             return;
@@ -205,7 +193,6 @@ class Codihi_Skroutz_Free_Settings {
                 <span style="background:#f0f0f1; color:#50575e; font-size:12px; font-weight:600; padding:3px 10px; border-radius:12px; border:1px solid #dcdcde;">Free</span>
             </h1>
 
-            <?php self::render_tax_notice(); ?>
             <h2 class="nav-tab-wrapper" style="margin-bottom: 20px;">
                 <a href="?page=codihi-skroutz-settings&tab=settings" class="nav-tab <?php echo $active_tab == 'settings' ? 'nav-tab-active' : ''; ?>"><span class="dashicons dashicons-admin-settings" style="margin-top:4px;"></span> <?php esc_html_e( 'Settings', 'codihi-smart-cart-order-sync-for-skroutz' ); ?></a>
                 <a href="?page=codihi-skroutz-settings&tab=manual" class="nav-tab <?php echo $active_tab == 'manual' ? 'nav-tab-active' : ''; ?>"><span class="dashicons dashicons-book" style="margin-top:4px;"></span> <?php esc_html_e( 'User Manual (Instructions)', 'codihi-smart-cart-order-sync-for-skroutz' ); ?></a>
@@ -219,6 +206,7 @@ class Codihi_Skroutz_Free_Settings {
             if ( ! $hide_pro_panel ) :
             $pro_features = array(
                 array( 'dashicons-yes-alt', __( 'Order management', 'codihi-smart-cart-order-sync-for-skroutz' ), __( 'Accept, reject and print courier vouchers right from the WooCommerce order screen.', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
+                array( 'dashicons-printer', __( 'Automatic printing', 'codihi-smart-cart-order-sync-for-skroutz' ), __( 'Vouchers on the thermal printer and order sheets on the normal printer, printed by themselves as soon as they are ready (by the Codihi Print Agent, with no browser open).', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
                 array( 'dashicons-clock', __( 'Auto Accept', 'codihi-smart-cart-order-sync-for-skroutz' ), __( 'New orders are accepted automatically, with the first or last available pick-up time.', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
                 array( 'dashicons-update', __( 'Manual import & safety net', 'codihi-smart-cart-order-sync-for-skroutz' ), __( 'Import an older order by its Skroutz code, and a scheduled check catches missed webhooks.', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
                 array( 'dashicons-shield', __( 'Advanced webhook security', 'codihi-smart-cart-order-sync-for-skroutz' ), __( 'Accepts calls only from Skroutz IP ranges and rejects replayed events.', 'codihi-smart-cart-order-sync-for-skroutz' ) ),
@@ -478,7 +466,7 @@ class Codihi_Skroutz_Free_Settings {
                     </ul>
 
                     <h2 style="margin-top:40px; color:#0073aa; font-size:22px;"><span class="dashicons dashicons-lock"></span> 4. Τι περιλαμβάνει η Free έκδοση</h2>
-                    <p>Η Free έκδοση καλύπτει πλήρως την <strong>εισαγωγή</strong> παραγγελιών Skroutz στο WooCommerce (μέσω Webhook), τη διαχείριση αποθέματος, την αντιστοίχιση προϊόντων, τα email ειδοποιήσεων, και το Auto Complete. Η <strong>ενεργή διαχείριση</strong> της παραγγελίας προς το Skroutz (Αποδοχή, Απόρριψη, Vouchers, Auto Accept, Manual Import, Auto Sync) είναι διαθέσιμη στην <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener"><strong>Pro έκδοση</strong></a>, που είναι ξεχωριστό πρόσθετο. Το πλαίσιο «Διαθέσιμο στην Pro» (Available in Pro) στην καρτέλα Ρυθμίσεις συνοψίζει τι περιλαμβάνει.<?php if ( $hide_pro_panel ) : ?> Το έχετε κλείσει· <a href="<?php echo esc_url( self::get_pro_panel_toggle_url( 'show' ) ); ?>">εμφάνιση ξανά</a>.<?php endif; ?></p>
+                    <p>Η Free έκδοση καλύπτει πλήρως την <strong>εισαγωγή</strong> παραγγελιών Skroutz στο WooCommerce (μέσω Webhook), τη διαχείριση αποθέματος, την αντιστοίχιση προϊόντων, τα email ειδοποιήσεων, και το Auto Complete. Η <strong>ενεργή διαχείριση</strong> της παραγγελίας προς το Skroutz (Αποδοχή, Απόρριψη, Vouchers, Auto Accept, Manual Import, Auto Sync, αυτόματη εκτύπωση vouchers στον θερμικό εκτυπωτή και δελτίων παραγγελίας στον κανονικό) είναι διαθέσιμη στην <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener"><strong>Pro έκδοση</strong></a>, που είναι ξεχωριστό πρόσθετο. Το πλαίσιο «Διαθέσιμο στην Pro» (Available in Pro) στην καρτέλα Ρυθμίσεις συνοψίζει τι περιλαμβάνει.<?php if ( $hide_pro_panel ) : ?> Το έχετε κλείσει· <a href="<?php echo esc_url( self::get_pro_panel_toggle_url( 'show' ) ); ?>">εμφάνιση ξανά</a>.<?php endif; ?></p>
 
                     <hr style="margin-top:40px; margin-bottom:20px; border-top: 1px solid #ccd0d4;">
                     <p style="color: #646970; font-size:14px; text-align:center;"><em>Ανάπτυξη & Υποστήριξη: <strong>Codihi.com</strong> — <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener">Δείτε την Pro έκδοση</a></em></p>
@@ -511,7 +499,7 @@ class Codihi_Skroutz_Free_Settings {
                     </ul>
 
                     <h2 style="margin-top:40px; color:#0073aa; font-size:22px;"><span class="dashicons dashicons-lock"></span> 4. What the Free version includes</h2>
-                    <p>The Free version fully covers <strong>importing</strong> Skroutz orders into WooCommerce (through the webhook), stock handling, product matching, the status map, email notifications and Auto Complete. <strong>Managing</strong> the order on Skroutz (Accept, Reject, Vouchers, Auto Accept, Manual Import, Auto Sync) is available in the <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener"><strong>Pro version</strong></a>, which is a separate plugin. The "Available in Pro" panel on the Settings tab sums up what it includes.<?php if ( $hide_pro_panel ) : ?> You have closed it; <a href="<?php echo esc_url( self::get_pro_panel_toggle_url( 'show' ) ); ?>">show it again</a>.<?php endif; ?></p>
+                    <p>The Free version fully covers <strong>importing</strong> Skroutz orders into WooCommerce (through the webhook), stock handling, product matching, the status map, email notifications and Auto Complete. <strong>Managing</strong> the order on Skroutz (Accept, Reject, Vouchers, Auto Accept, Manual Import, Auto Sync, automatic printing of vouchers on the thermal printer and order sheets on the normal printer) is available in the <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener"><strong>Pro version</strong></a>, which is a separate plugin. The "Available in Pro" panel on the Settings tab sums up what it includes.<?php if ( $hide_pro_panel ) : ?> You have closed it; <a href="<?php echo esc_url( self::get_pro_panel_toggle_url( 'show' ) ); ?>">show it again</a>.<?php endif; ?></p>
 
                     <hr style="margin-top:40px; margin-bottom:20px; border-top: 1px solid #ccd0d4;">
                     <p style="color: #646970; font-size:14px; text-align:center;"><em>Development & Support: <strong>Codihi.com</strong> — <a href="<?php echo esc_url( self::get_pro_upgrade_url() ); ?>" target="_blank" rel="noopener">See the Pro version</a></em></p>

@@ -12,8 +12,66 @@ class Codihi_Skroutz_Free_Webhook {
     /** Seconds after which an abandoned per-order import lock is considered stale. */
     const LOCK_TTL = 120;
 
+    /** Order-line meta of the lines this plugin adds: 'yes' until split_skroutz_gross_lines() ran, then the Skroutz amount (VAT included). */
+    const GROSS_META = '_skroutz_price_incl_tax';
+
     public static function init() {
         add_action( 'rest_api_init', array( __CLASS__, 'register_webhook_route' ) );
+        // Skroutz commission / fee lines never carry VAT (keep_skroutz_fee_untaxed()). Positive fees go
+        // through the parent hook, negative ones through the fee hook.
+        add_action( 'woocommerce_order_item_after_calculate_taxes', array( __CLASS__, 'keep_skroutz_fee_untaxed' ) );
+        add_action( 'woocommerce_order_item_fee_after_calculate_taxes', array( __CLASS__, 'keep_skroutz_fee_untaxed' ) );
+        // Customer emails never go to the placeholder billing address (drop_placeholder_recipient()).
+        add_action( 'woocommerce_email', array( __CLASS__, 'register_email_filters' ) );
+    }
+
+    /**
+     * Hooks every customer email of WooCommerce (on-hold, processing, completed, cancelled, refunded, note,
+     * invoice, and any added by other plugins) to drop_placeholder_recipient(). Store emails are not touched.
+     *
+     * @param WC_Emails $mailer WooCommerce mailer, with its emails already loaded.
+     */
+    public static function register_email_filters( $mailer ) {
+        foreach ( (array) $mailer->emails as $email ) {
+            if ( is_object( $email ) && ! empty( $email->id ) && method_exists( $email, 'is_customer_email' ) && $email->is_customer_email() ) {
+                add_filter( 'woocommerce_email_recipient_' . $email->id, array( __CLASS__, 'drop_placeholder_recipient' ), 99 );
+            }
+        }
+    }
+
+    /**
+     * Skroutz gives no customer email, so every order gets the made-up "skroutz_<code>@skroutz.gr".
+     * WooCommerce sent every customer email there: the mail bounced back to the shop's server and the order
+     * details went to a domain that is not the customer's. Those addresses are now removed (no recipient
+     * left = WooCommerce sends nothing).
+     *
+     * @param string $recipient Comma separated recipients.
+     * @return string
+     */
+    public static function drop_placeholder_recipient( $recipient ) {
+        if ( ! is_string( $recipient ) || false === stripos( $recipient, '@skroutz.gr' ) ) {
+            return $recipient;
+        }
+        $kept = array_filter(
+            array_map( 'trim', explode( ',', $recipient ) ),
+            function ( $address ) {
+                return ! preg_match( '/^skroutz_[^@]*@skroutz\.gr$/i', $address );
+            }
+        );
+        return implode( ', ', $kept );
+    }
+
+    /**
+     * The "Skroutz Commission" / "Other Skroutz Fees" lines are not part of what the customer pays and
+     * carry no VAT: WooCommerce would otherwise lower the order's VAT by them (it treats a negative fee
+     * like a discount). Kept untaxed on every calculation, also after "Recalculate" in wp-admin.
+     *
+     * @param WC_Order_Item $item Order line whose taxes WooCommerce just calculated.
+     */
+    public static function keep_skroutz_fee_untaxed( $item ) {
+        if ( $item instanceof WC_Order_Item_Fee && 'yes' === $item->get_meta( self::GROSS_META ) ) {
+            $item->set_taxes( false );
+        }
     }
 
     public static function register_webhook_route() {
@@ -390,10 +448,13 @@ class Codihi_Skroutz_Free_Webhook {
                     $product = wc_get_product( $product_id );
                     $item_id = $wc_order->add_product( $product, $qty );
                     if ( $item_id ) {
-                        $wc_item = $wc_order->get_item( $item_id );
+                        // The order's own line (false), not a fresh copy from the database: changes to a copy
+                        // never reach the order's totals and VAT (the Skroutz price was lost, VAT added on top).
+                        $wc_item = $wc_order->get_item( $item_id, false );
                         $wc_item->set_subtotal( $price * $qty );
                         $wc_item->set_total( $price * $qty );
                         $wc_item->update_meta_data( '_skroutz_line_item_id', sanitize_text_field( $item['id'] ) );
+                        $wc_item->update_meta_data( self::GROSS_META, 'yes' );
                         $wc_item->save();
                     }
                 } else {
@@ -406,6 +467,7 @@ class Codihi_Skroutz_Free_Webhook {
                     $item_obj->set_subtotal( $price * $qty );
                     $item_obj->set_total( $price * $qty );
                     $item_obj->update_meta_data( '_skroutz_line_item_id', sanitize_text_field( $item['id'] ) );
+                    $item_obj->update_meta_data( self::GROSS_META, 'yes' );
                     $wc_order->add_item( $item_obj );
                 }
             }
@@ -416,6 +478,7 @@ class Codihi_Skroutz_Free_Webhook {
             $fee->set_name( __( 'Skroutz Commission', 'codihi-smart-cart-order-sync-for-skroutz' ) );
             $fee->set_amount( -$commission );
             $fee->set_total( -$commission );
+            $fee->update_meta_data( self::GROSS_META, 'yes' );
             $wc_order->add_item( $fee );
         }
 
@@ -424,6 +487,7 @@ class Codihi_Skroutz_Free_Webhook {
                 $fee->set_name( __( 'Other Skroutz Fees', 'codihi-smart-cart-order-sync-for-skroutz' ) );
                 $fee->set_amount( -$fees_total );
                 $fee->set_total( -$fees_total );
+                $fee->update_meta_data( self::GROSS_META, 'yes' );
                 $wc_order->add_item( $fee );
             }
         } // End of $is_new block
@@ -432,7 +496,9 @@ class Codihi_Skroutz_Free_Webhook {
         self::apply_shipment_details( $wc_order, $order_data, $is_new );
 
         $wc_order->calculate_totals();
-        self::settle_skroutz_taxes( $wc_order, $is_new );
+        if ( $is_new ) {
+            self::split_skroutz_gross_lines( $wc_order );
+        }
         self::apply_mapped_status( $wc_order, $state, $is_new );
         $wc_order->save();
 
@@ -608,59 +674,55 @@ class Codihi_Skroutz_Free_Webhook {
         $cost     = round( (float) $order_data['shipping_cost'], 2 );
         $existing = $wc_order->get_items( 'shipping' );
         if ( ! empty( $existing ) ) {
-            reset( $existing )->set_total( $cost );
+            $shipping_item = reset( $existing );
+            $shipping_item->set_total( $cost );
+            $shipping_item->update_meta_data( self::GROSS_META, 'yes' );
         } else {
             $shipping_item = new WC_Order_Item_Shipping();
             $shipping_item->set_method_id( 'skroutz_marketplace' );
             $shipping_item->set_method_title( __( 'Skroutz Marketplace shipping', 'codihi-smart-cart-order-sync-for-skroutz' ) );
             $shipping_item->set_total( $cost );
+            $shipping_item->update_meta_data( self::GROSS_META, 'yes' );
             $wc_order->add_item( $shipping_item );
         }
         $wc_order->update_meta_data( '_skroutz_shipping_cost', $cost );
     }
 
     /**
-     * Keeps the Skroutz amounts exactly as Skroutz sent them when the shop has taxes switched on.
+     * Skroutz amounts are final prices with VAT included, but WooCommerce keeps an order line
+     * without its VAT and always calculates the VAT ON TOP of it (whatever "Prices entered with tax"
+     * says), so 88,90 € became 88,90 € + 24 %. Right after the first calculation, each line this plugin
+     * added (GROSS_META = 'yes') becomes its net amount at the rate WooCommerce itself just applied
+     * (24 %, 13 %, none for a product without tax …), and the totals are calculated again: net + VAT is
+     * exactly the Skroutz amount, the VAT has its own line (myDATA, invoices), and "Recalculate" in
+     * wp-admin gives the same total. GROSS_META then keeps the Skroutz amount, so a line is split once.
+     * Orders imported before 1.1.17 have no marker and stay as they are.
      *
-     * Skroutz amounts are taken as they are everywhere in this plugin, but WooCommerce adds taxes of its
-     * own on two of them and the order total would no longer match Skroutz:
-     * - the shipping line (WooCommerce always adds the shipping tax on top), and
-     * - the negative "Skroutz Commission" / "Other Skroutz Fees" lines (WooCommerce treats a negative fee
-     *   like a discount and reduces the tax by it, whatever the line's tax status is).
-     * That tax is removed again and the tax lines and totals are rebuilt from the remaining item taxes.
-     * Does nothing when taxes are off (nothing was added) or for an order that already existed.
-     *
-     * @param WC_Order $wc_order Order whose totals were just calculated.
-     * @param bool     $is_new   True when the order was just created.
+     * @param WC_Order $order Order whose totals (and taxes) were just calculated.
      */
-    private static function settle_skroutz_taxes( $wc_order, $is_new ) {
-        if ( ! $is_new ) {
-            return;
-        }
-
+    private static function split_skroutz_gross_lines( $order ) {
         $changed = false;
-
-        foreach ( $wc_order->get_items( 'fee' ) as $fee_item ) {
-            if ( abs( (float) $fee_item->get_total_tax() ) > 0.0 ) {
-                $fee_item->set_taxes( false );
-                $changed = true;
+        foreach ( $order->get_items( array( 'line_item', 'shipping' ) ) as $item ) {
+            if ( 'yes' !== $item->get_meta( self::GROSS_META ) ) {
+                continue;
             }
-        }
-
-        if ( $wc_order->get_meta( '_skroutz_shipping_cost' ) && (float) $wc_order->get_shipping_tax() > 0 ) {
-            foreach ( $wc_order->get_items( 'shipping' ) as $shipping_item ) {
-                $shipping_item->set_taxes( false );
+            $gross = (float) $item->get_total();
+            $tax   = (float) $item->get_total_tax();
+            $item->update_meta_data( self::GROSS_META, wc_format_decimal( $gross ) );
+            if ( $gross <= 0 || $tax <= 0 ) {
+                continue; // No VAT on this line (taxes off, zero rate, not taxable): it stays as it is.
+            }
+            // Not rounded: net + VAT must add up to the Skroutz amount to the cent.
+            $factor = 1 + $tax / $gross;
+            $item->set_total( $gross / $factor );
+            if ( is_callable( array( $item, 'set_subtotal' ) ) ) {
+                $item->set_subtotal( (float) $item->get_subtotal() / $factor );
             }
             $changed = true;
         }
-
-        if ( ! $changed ) {
-            return;
+        if ( $changed ) {
+            $order->calculate_totals();
         }
-
-        // Rebuilds the order's tax lines, cart tax and shipping tax from what the items still carry.
-        $wc_order->update_taxes();
-        $wc_order->calculate_totals( false );
     }
 
     /**

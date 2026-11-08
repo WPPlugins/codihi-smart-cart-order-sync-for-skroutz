@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the plugin (GPLv2 or later).
 msgid ""
 msgstr ""
-"Project-Id-Version: Codihi Smart Cart Order Sync for Skroutz 1.1.10\n"
+"Project-Id-Version: Codihi Smart Cart Order Sync for Skroutz 1.1.16\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/codihi-smart-cart-order-sync-for-skroutz\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
@@ -11,613 +11,451 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: codihi-smart-cart-order-sync-for-skroutz\n"
 
-#: codihi-skroutz-orders-api-free.php:27
-msgid "The Pro version is already active on your store, so this Free version is not needed and has been put on hold."
-msgstr "Η Pro έκδοση είναι ήδη ενεργή στο κατάστημά σας, οπότε αυτή η Free έκδοση δεν χρειάζεται και έχει τεθεί σε αναμονή."
+msgid "<strong>SKU:</strong> Searches exclusively based on the SKU.<br><strong>Product ID:</strong> Searches exclusively based on the internal Post ID.<br><strong>Custom Meta:</strong> Ideal for Migrations (e.g. search based on PrestaShop ID).<br><strong>Smart Match:</strong> Searches sequentially in Custom Meta, SKU, Product ID, EAN and MPN (the safest choice if the XML changes)."
+msgstr "<strong>SKU:</strong> Αναζήτηση αποκλειστικά με βάση το SKU.<br><strong>ID προϊόντος:</strong> Αναζήτηση αποκλειστικά με βάση το εσωτερικό Post ID.<br><strong>Custom Meta:</strong> Ιδανικό για μεταφορά από άλλη πλατφόρμα (π.χ. αναζήτηση με το ID του PrestaShop).<br><strong>Smart Match:</strong> Αναζήτηση διαδοχικά σε Custom Meta, SKU, ID προϊόντος, EAN και MPN (η πιο ασφαλής επιλογή αν αλλάξει το XML)."
 
-#: includes/class-codihi-skroutz-free-admin.php:84
-msgid "This order did not come from Skroutz."
-msgstr "Αυτή η παραγγελία δεν προέρχεται από το Skroutz."
+msgid "A new Webhook Secret was generated. Copy the Webhook URL below into the Skroutz Merchants Panel now, because the old URL no longer works."
+msgstr "Δημιουργήθηκε νέο Webhook Secret. Αντιγράψτε τώρα το Webhook URL παρακάτω στο Skroutz Merchants Panel, γιατί το παλιό URL δεν δουλεύει πια."
 
-#. translators: %s: Skroutz order code
-#: includes/class-codihi-skroutz-free-admin.php:96
-msgid "Skroutz code: %s"
-msgstr "Κωδικός Skroutz: %s"
+msgid "A separate plugin that also manages the order on Skroutz, straight from WooCommerce."
+msgstr "Ξεχωριστό πρόσθετο που διαχειρίζεται επιπλέον την παραγγελία στο Skroutz, απευθείας από το WooCommerce."
 
-#: includes/class-codihi-skroutz-free-admin.php:110
-msgid "Store pickup"
-msgstr "Παραλαβή από κατάστημα"
+msgid "ACCEPTED"
+msgstr "ΑΠΟΔΕΚΤΗ"
 
-#: includes/class-codihi-skroutz-free-admin.php:113
+msgid "Accept before:"
+msgstr "Αποδοχή πριν:"
+
+msgid "Accept, reject and print courier vouchers right from the WooCommerce order screen."
+msgstr "Αποδοχή, απόρριψη και εκτύπωση vouchers courier απευθείας από τη σελίδα της παραγγελίας στο WooCommerce."
+
+msgid "Accepts calls only from Skroutz IP ranges and rejects replayed events."
+msgstr "Δέχεται κλήσεις μόνο από τις διευθύνσεις IP του Skroutz και απορρίπτει επαναλαμβανόμενα (replayed) events."
+
+msgid "Activity:"
+msgstr "Επάγγελμα:"
+
+msgid "Advanced webhook security"
+msgstr "Προηγμένη ασφάλεια webhook"
+
+msgid "All orders"
+msgstr "Όλες οι παραγγελίες"
+
+msgid "Auto Accept"
+msgstr "Αυτόματη αποδοχή"
+
+msgid "Auto Complete"
+msgstr "Αυτόματη ολοκλήρωση"
+
+msgid "Automatic printing"
+msgstr "Αυτόματη εκτύπωση"
+
+msgid "Automatic state change from Skroutz (State: %s)."
+msgstr "Αυτόματη αλλαγή κατάστασης από το Skroutz (Κατάσταση: %s)."
+
+msgid "Automatically change order status to \"Completed\" once Skroutz reports it as delivered."
+msgstr "Αλλάζει αυτόματα την κατάσταση της παραγγελίας σε «Ολοκληρωμένη» μόλις το Skroutz τη δηλώσει παραδομένη."
+
+msgid "Automation"
+msgstr "Αυτοματισμοί"
+
+msgid "Available in Pro"
+msgstr "Διαθέσιμο στην Pro"
+
+msgid "Bank transfer"
+msgstr "Τραπεζική κατάθεση"
+
+msgid "CANCELED (By Customer/Skroutz)"
+msgstr "ΑΚΥΡΩΘΗΚΕ (από πελάτη/Skroutz)"
+
+msgid "Calls will be logged in <code>smart-cart.log</code>."
+msgstr "Οι κλήσεις θα καταγράφονται στο <code>smart-cart.log</code>."
+
+msgid "Card"
+msgstr "Κάρτα"
+
+msgid "Cash on delivery"
+msgstr "Αντικαταβολή"
+
+msgid "Close"
+msgstr "Κλείσιμο"
+
+msgid "Close the Pro features panel"
+msgstr "Κλείσιμο του πλαισίου με τις λειτουργίες Pro"
+
+msgid "Codihi Smart Cart Order Sync for Skroutz"
+msgstr "Codihi Smart Cart Order Sync for Skroutz"
+
+msgid "Company:"
+msgstr "Εταιρεία:"
+
+msgid "Connection"
+msgstr "Σύνδεση"
+
+msgid "Connection & Security"
+msgstr "Σύνδεση & Ασφάλεια"
+
+msgid "Copy this URL and paste it into the Webhook URL field inside the Skroutz Merchant Panel. It includes the Webhook Secret, so if you change the secret, save first and copy the URL again."
+msgstr "Αντιγράψτε αυτό το URL και επικολλήστε το στο πεδίο Webhook URL του Skroutz Merchant Panel. Περιέχει το Webhook Secret, οπότε αν αλλάξετε το secret, αποθηκεύστε πρώτα και αντιγράψτε ξανά το URL."
+
+msgid "Courier:"
+msgstr "Courier:"
+
+msgid "Create new WooCommerce statuses such as \"Shipped by Skroutz\" for the status map."
+msgstr "Δημιουργία νέων καταστάσεων WooCommerce, όπως «Shipped by Skroutz», για την αντιστοίχιση καταστάσεων."
+
+msgid "Custom Meta Field (e.g. PrestaShop ID)"
+msgstr "Προσαρμοσμένο πεδίο meta (π.χ. ID από PrestaShop)"
+
+msgid "Custom Meta Key Name"
+msgstr "Όνομα κλειδιού Custom Meta"
+
+msgid "Custom order statuses"
+msgstr "Προσαρμοσμένες καταστάσεις παραγγελίας"
+
+msgid "Customer Comments (Skroutz): %s"
+msgstr "Σχόλια πελάτη (Skroutz): %s"
+
+msgid "DELIVERED"
+msgstr "ΠΑΡΑΔΟΘΗΚΕ"
+
+msgid "DISPATCHED (With Courier)"
+msgstr "ΑΠΕΣΤΑΛΗ (στο courier)"
+
+msgid "Default payment method, shipping method, customer and billing email for Skroutz orders."
+msgstr "Προεπιλεγμένος τρόπος πληρωμής, τρόπος αποστολής, πελάτης και email χρέωσης για τις παραγγελίες Skroutz."
+
+msgid "Dispatch until:"
+msgstr "Αποστολή έως:"
+
+msgid "Document:"
+msgstr "Παραστατικό:"
+
+msgid "EXPIRED (Not accepted in time)"
+msgstr "ΕΛΗΞΕ (δεν έγινε αποδεκτή εγκαίρως)"
+
+msgid "Email Notification"
+msgstr "Ειδοποίηση με email"
+
+msgid "Enable auto complete"
+msgstr "Ενεργοποίηση αυτόματης ολοκλήρωσης"
+
+msgid "Enable logging"
+msgstr "Ενεργοποίηση καταγραφής"
+
+msgid "Enable notification"
+msgstr "Ενεργοποίηση ειδοποίησης"
+
 msgid "Express delivery"
 msgstr "Express παράδοση"
 
-#: includes/class-codihi-skroutz-free-admin.php:119
+msgid "Failed to create order"
+msgstr "Η δημιουργία της παραγγελίας απέτυχε"
+
+msgid "Fill this in only if you selected <strong>\"Custom Meta Field\"</strong> above (e.g. <code>_prestashop_id</code>)."
+msgstr "Συμπληρώστε το μόνο αν επιλέξατε <strong>«Προσαρμοσμένο πεδίο meta»</strong> παραπάνω (π.χ. <code>_prestashop_id</code>)."
+
+msgid "Generate a new Webhook Secret? The current Webhook URL stops working immediately, so you must paste the new one into the Skroutz Merchants Panel."
+msgstr "Να δημιουργηθεί νέο Webhook Secret; Το τρέχον Webhook URL σταματά να δουλεύει αμέσως, οπότε πρέπει να επικολλήσετε το νέο στο Skroutz Merchants Panel."
+
+msgid "Generate new secret"
+msgstr "Δημιουργία νέου μυστικού"
+
 msgid "Gift"
 msgstr "Δώρο"
 
-#: includes/class-codihi-skroutz-free-admin.php:124
-msgid "Status:"
-msgstr "Κατάσταση:"
+msgid "Hello,\n\nA new order was just imported from Skroutz (Code: %1$s) to your store!\n\nYou can view it directly here:\n%2$s"
+msgstr "Γεια σας,\n\nΜια νέα παραγγελία μόλις εισήχθη από το Skroutz (Κωδικός: %1$s) στο κατάστημά σας!\n\nΜπορείτε να τη δείτε απευθείας εδώ:\n%2$s"
 
-#: includes/class-codihi-skroutz-free-admin.php:128
-msgid "Pickup point:"
-msgstr "Σημείο παραλαβής:"
+msgid "If selected, the order will be set to Completed instead of the default status."
+msgstr "Αν είναι επιλεγμένο, η παραγγελία θα γίνεται «Ολοκληρωμένη» αντί για την προεπιλεγμένη κατάσταση."
 
-#: includes/class-codihi-skroutz-free-admin.php:131
+msgid "If you selected Custom Meta Field above, fill in the meta key name here (e.g. _my_custom_sku)."
+msgstr "Αν επιλέξατε «Προσαρμοσμένο πεδίο meta» παραπάνω, συμπληρώστε εδώ το όνομα του κλειδιού (π.χ. _my_custom_sku)."
+
+msgid "Import an older order by its Skroutz code, and a scheduled check catches missed webhooks."
+msgstr "Εισαγωγή παλαιότερης παραγγελίας με τον κωδικό Skroutz, και προγραμματισμένος έλεγχος που εντοπίζει τα webhooks που χάθηκαν."
+
+msgid "Imported from Skroutz API (Default fallback)."
+msgstr "Εισαγωγή από το Skroutz API (προεπιλογή)."
+
+msgid "Imported from Skroutz API."
+msgstr "Εισαγωγή από το Skroutz API."
+
 msgid "In the Free version, the order is managed (accept, reject, vouchers) from the Skroutz Merchants Panel."
 msgstr "Στην Free έκδοση, η διαχείριση της παραγγελίας (αποδοχή, απόρριψη, vouchers) γίνεται από το Skroutz Merchants Panel."
 
-#: includes/class-codihi-skroutz-free-admin.php:139
-msgctxt "Skroutz order state"
-msgid "NEW"
-msgstr "ΝΕΑ"
+msgid "Invalid or missing webhook token."
+msgstr "Μη έγκυρο ή κενό token webhook."
 
-#: includes/class-codihi-skroutz-free-admin.php:140
+msgid "Invalid payload received."
+msgstr "Ελήφθησαν μη έγκυρα δεδομένα."
+
+msgid "Invoice"
+msgstr "Τιμολόγιο"
+
+msgid "Invoice (EU cross-border, VIES)"
+msgstr "Τιμολόγιο (διασυνοριακό ΕΕ, VIES)"
+
+msgid "Invoice (VAT exempt, article 39a)"
+msgstr "Τιμολόγιο (εξαίρεση ΦΠΑ, άρθρο 39α)"
+
+msgid "Learn more about Pro"
+msgstr "Μάθετε περισσότερα για την Pro"
+
+msgid "Leave blank to send to the default email (<code>%s</code>)."
+msgstr "Αφήστε το κενό για αποστολή στο προεπιλεγμένο email (<code>%s</code>)."
+
+msgid "Loan"
+msgstr "Δάνειο"
+
+msgid "Logging"
+msgstr "Καταγραφή"
+
+msgid "Manual import & safety net"
+msgstr "Χειροκίνητη εισαγωγή & δίχτυ ασφαλείας"
+
+msgid "Matching"
+msgstr "Αντιστοίχιση"
+
+msgid "Missing order details and API fetch failed."
+msgstr "Λείπουν στοιχεία της παραγγελίας και η λήψη από το API απέτυχε."
+
+msgid "NEW / PLACED"
+msgstr "ΝΕΑ / ΚΑΤΑΧΩΡΗΜΕΝΗ"
+
+msgid "New Skroutz Order: %s"
+msgstr "Νέα παραγγελία Skroutz: %s"
+
+msgid "New orders are accepted automatically, with the first or last available pick-up time."
+msgstr "Οι νέες παραγγελίες γίνονται αποδεκτές αυτόματα, με την πρώτη ή την τελευταία διαθέσιμη ώρα παραλαβής."
+
+msgid "No API token configured."
+msgstr "Δεν έχει οριστεί API token."
+
+msgid "No Change (Ignore)"
+msgstr "Καμία αλλαγή (αγνόηση)"
+
+msgid "Notifications"
+msgstr "Ειδοποιήσεις"
+
+msgid "Notifications & Logging"
+msgstr "Ειδοποιήσεις & Καταγραφή"
+
+msgid "Open courier voucher"
+msgstr "Άνοιγμα voucher courier"
+
+msgid "Open the tax settings"
+msgstr "Άνοιγμα των ρυθμίσεων φόρων"
+
+msgid "Order defaults"
+msgstr "Προεπιλογές παραγγελίας"
+
+msgid "Order delivered. Automatic completion based on settings."
+msgstr "Η παραγγελία παραδόθηκε. Αυτόματη ολοκλήρωση βάσει ρυθμίσεων."
+
+msgid "Order management"
+msgstr "Διαχείριση παραγγελίας"
+
+msgid "Other Skroutz Fees"
+msgstr "Λοιπές χρεώσεις Skroutz"
+
+msgid "Parcels:"
+msgstr "Δέματα:"
+
+msgid "Paste the API Token you created from the Skroutz panel."
+msgstr "Επικολλήστε το API Token που δημιουργήσατε στο panel του Skroutz."
+
+msgid "Payment:"
+msgstr "Πληρωμή:"
+
+msgid "Pickup point:"
+msgstr "Σημείο παραλαβής:"
+
+msgid "Product ID"
+msgstr "ID προϊόντος"
+
+msgid "Product Matching"
+msgstr "Αντιστοίχιση προϊόντων"
+
+msgid "READY (For Courier)"
+msgstr "ΕΤΟΙΜΗ (για courier)"
+
+msgid "REJECTED (By Us)"
+msgstr "ΑΠΟΡΡΙΦΘΗΚΕ (από εμάς)"
+
+msgid "Receipt"
+msgstr "Απόδειξη"
+
+msgid "Recipient Email:"
+msgstr "Email παραλήπτη:"
+
+msgid "Region (from Skroutz): %s"
+msgstr "Περιοχή (από Skroutz): %s"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Saves error data in WooCommerce log (Logs -> smart-cart) for troubleshooting."
+msgstr "Αποθηκεύει δεδομένα σφαλμάτων στο log του WooCommerce (Logs -> smart-cart) για τη διάγνωση προβλημάτων."
+
+msgid "Select the field by which the product will be searched in WooCommerce based on the SKU sent by Skroutz."
+msgstr "Επιλέξτε το πεδίο με το οποίο θα αναζητείται το προϊόν στο WooCommerce, με βάση τον κωδικό που στέλνει το Skroutz."
+
+msgid "Select which WooCommerce Order Status will automatically apply at each step of the Skroutz order."
+msgstr "Επιλέξτε ποια κατάσταση παραγγελίας του WooCommerce θα εφαρμόζεται αυτόματα σε κάθε βήμα της παραγγελίας Skroutz."
+
+msgid "Sends an automated email to the administrator every time a new Skroutz order comes in."
+msgstr "Στέλνει αυτόματο email στον διαχειριστή κάθε φορά που έρχεται νέα παραγγελία Skroutz."
+
+msgid "Set a random code (e.g. <code>my_secret_123</code>) to protect the Webhook URL."
+msgstr "Ορίστε έναν τυχαίο κωδικό (π.χ. <code>my_secret_123</code>) για να προστατεύσετε το Webhook URL."
+
+msgid "Set a secret code that will protect your Webhook URL from malicious calls. Fill in the same in Skroutz."
+msgstr "Ορίστε έναν μυστικό κωδικό που θα προστατεύει το Webhook URL σας από κακόβουλες κλήσεις. Συμπληρώστε τον ίδιο και στο Skroutz."
+
+msgid "Settings"
+msgstr "Ρυθμίσεις"
+
+msgid "Skroutz API Token"
+msgstr "Skroutz API Token"
+
+msgid "Skroutz Commission"
+msgstr "Προμήθεια Skroutz"
+
+msgid "Skroutz Marketplace shipping"
+msgstr "Μεταφορικά Skroutz Marketplace"
+
+msgid "Skroutz Orders"
+msgstr "Παραγγελίες Skroutz"
+
+msgid "Skroutz Orders API"
+msgstr "Παραγγελίες Skroutz (Orders API)"
+
+msgid "Skroutz code: %s"
+msgstr "Κωδικός Skroutz: %s"
+
+msgid "Skroutz invoice request (%1$s): company %2$s, VAT number %3$s, tax office %4$s."
+msgstr "Αίτημα τιμολογίου από το Skroutz (%1$s): εταιρεία %2$s, ΑΦΜ %3$s, ΔΟΥ %4$s."
+
+msgctxt "Skroutz order state"
+msgid "ACCEPTED"
+msgstr "ΑΠΟΔΕΚΤΗ"
+
 msgctxt "Skroutz order state"
 msgid "CANCELLED"
 msgstr "ΑΚΥΡΩΜΕΝΗ"
 
-#: includes/class-codihi-skroutz-free-admin.php:145
 msgctxt "Skroutz order state"
-msgid "ACCEPTED"
-msgstr "ΑΠΟΔΕΚΤΗ"
+msgid "DELIVERED"
+msgstr "ΠΑΡΑΔΟΘΗΚΕ"
 
-#: includes/class-codihi-skroutz-free-admin.php:146
-msgctxt "Skroutz order state"
-msgid "READY"
-msgstr "ΕΤΟΙΜΗ"
-
-#: includes/class-codihi-skroutz-free-admin.php:147
 msgctxt "Skroutz order state"
 msgid "DISPATCHED"
 msgstr "ΑΠΕΣΤΑΛΗ"
 
-#: includes/class-codihi-skroutz-free-admin.php:148
-msgctxt "Skroutz order state"
-msgid "DELIVERED"
-msgstr "ΠΑΡΑΔΟΘΗΚΕ"
-
-#: includes/class-codihi-skroutz-free-admin.php:149
-msgctxt "Skroutz order state"
-msgid "REJECTED"
-msgstr "ΑΠΟΡΡΙΦΘΗΚΕ"
-
-#: includes/class-codihi-skroutz-free-admin.php:152
 msgctxt "Skroutz order state"
 msgid "EXPIRED"
 msgstr "ΕΛΗΞΕ"
 
-#. translators: %s: Skroutz order state, e.g. ACCEPTED
-#: includes/class-codihi-skroutz-free-admin.php:178
+msgctxt "Skroutz order state"
+msgid "NEW"
+msgstr "ΝΕΑ"
+
+msgctxt "Skroutz order state"
+msgid "READY"
+msgstr "ΕΤΟΙΜΗ"
+
+msgctxt "Skroutz order state"
+msgid "REJECTED"
+msgstr "ΑΠΟΡΡΙΦΘΗΚΕ"
+
 msgid "Skroutz order: %s"
 msgstr "Παραγγελία Skroutz: %s"
 
-#: includes/class-codihi-skroutz-free-admin.php:190
-msgid "All orders"
-msgstr "Όλες οι παραγγελίες"
-
-#: includes/class-codihi-skroutz-free-admin.php:191
 msgid "Skroutz orders only"
 msgstr "Μόνο παραγγελίες Skroutz"
 
-#: includes/class-codihi-skroutz-free-api.php:16
-msgid "No API token configured."
-msgstr "Δεν έχει οριστεί API token."
-
-#. translators: %s: HTTP status code returned by the Skroutz API
-#: includes/class-codihi-skroutz-free-api.php:88
-msgid "the Skroutz API responded with HTTP %s"
-msgstr "το Skroutz API απάντησε με HTTP %s"
-
-#: includes/class-codihi-skroutz-free-api.php:90
-msgid "unknown error while communicating with the Skroutz API"
-msgstr "άγνωστο σφάλμα κατά την επικοινωνία με το Skroutz API"
-
-#: includes/class-codihi-skroutz-free-settings.php:21
-msgid "Skroutz Orders API"
-msgstr "Παραγγελίες Skroutz (Orders API)"
-
-#: includes/class-codihi-skroutz-free-settings.php:22
-msgid "Skroutz Orders"
-msgstr "Παραγγελίες Skroutz"
-
-#: includes/class-codihi-skroutz-free-settings.php:108
-msgid "Webhook Secret cannot be empty — it protects your webhook from unauthenticated calls. Your previous secret was kept unchanged."
-msgstr "Το Webhook Secret δεν μπορεί να μείνει κενό, γιατί προστατεύει το webhook σας από μη εξουσιοδοτημένες κλήσεις. Κρατήθηκε το προηγούμενο secret."
-
-#: includes/class-codihi-skroutz-free-settings.php:168
-msgid "Codihi Smart Cart Order Sync for Skroutz"
-msgstr "Codihi Smart Cart Order Sync for Skroutz"
-
-#: includes/class-codihi-skroutz-free-settings.php:173
-msgid "Settings"
-msgstr "Ρυθμίσεις"
-
-#: includes/class-codihi-skroutz-free-settings.php:174
-msgid "User Manual (Instructions)"
-msgstr "Εγχειρίδιο χρήσης (Οδηγίες)"
-
-#: includes/class-codihi-skroutz-free-settings.php:184
-msgid "Order management"
-msgstr "Διαχείριση παραγγελίας"
-
-#: includes/class-codihi-skroutz-free-settings.php:184
-msgid "Accept, reject and print courier vouchers right from the WooCommerce order screen."
-msgstr "Αποδοχή, απόρριψη και εκτύπωση vouchers courier απευθείας από τη σελίδα της παραγγελίας στο WooCommerce."
-
-#: includes/class-codihi-skroutz-free-settings.php:185
-msgid "Auto Accept"
-msgstr "Αυτόματη αποδοχή"
-
-#: includes/class-codihi-skroutz-free-settings.php:185
-msgid "New orders are accepted automatically, with the first or last available pick-up time."
-msgstr "Οι νέες παραγγελίες γίνονται αποδεκτές αυτόματα, με την πρώτη ή την τελευταία διαθέσιμη ώρα παραλαβής."
-
-#: includes/class-codihi-skroutz-free-settings.php:186
-msgid "Manual import & safety net"
-msgstr "Χειροκίνητη εισαγωγή & δίχτυ ασφαλείας"
-
-#: includes/class-codihi-skroutz-free-settings.php:186
-msgid "Import an older order by its Skroutz code, and a scheduled check catches missed webhooks."
-msgstr "Εισαγωγή παλαιότερης παραγγελίας με τον κωδικό Skroutz, και προγραμματισμένος έλεγχος που εντοπίζει τα webhooks που χάθηκαν."
-
-#: includes/class-codihi-skroutz-free-settings.php:187
-msgid "Advanced webhook security"
-msgstr "Προηγμένη ασφάλεια webhook"
-
-#: includes/class-codihi-skroutz-free-settings.php:187
-msgid "Accepts calls only from Skroutz IP ranges and rejects replayed events."
-msgstr "Δέχεται κλήσεις μόνο από τις διευθύνσεις IP του Skroutz και απορρίπτει επαναλαμβανόμενα (replayed) events."
-
-#: includes/class-codihi-skroutz-free-settings.php:188
-msgid "Order defaults"
-msgstr "Προεπιλογές παραγγελίας"
-
-#: includes/class-codihi-skroutz-free-settings.php:188
-msgid "Default payment method, shipping method, customer and billing email for Skroutz orders."
-msgstr "Προεπιλεγμένος τρόπος πληρωμής, τρόπος αποστολής, πελάτης και email χρέωσης για τις παραγγελίες Skroutz."
-
-#: includes/class-codihi-skroutz-free-settings.php:189
-msgid "Custom order statuses"
-msgstr "Προσαρμοσμένες καταστάσεις παραγγελίας"
-
-#: includes/class-codihi-skroutz-free-settings.php:189
-msgid "Create new WooCommerce statuses such as \"Shipped by Skroutz\" for the status map."
-msgstr "Δημιουργία νέων καταστάσεων WooCommerce, όπως «Shipped by Skroutz», για την αντιστοίχιση καταστάσεων."
-
-#: includes/class-codihi-skroutz-free-settings.php:193
-msgid "Close"
-msgstr "Κλείσιμο"
-
-#: includes/class-codihi-skroutz-free-settings.php:193
-msgid "Close the Pro features panel"
-msgstr "Κλείσιμο του πλαισίου με τις λειτουργίες Pro"
-
-#: includes/class-codihi-skroutz-free-settings.php:197
-msgid "Available in Pro"
-msgstr "Διαθέσιμο στην Pro"
-
-#: includes/class-codihi-skroutz-free-settings.php:200
-msgid "A separate plugin that also manages the order on Skroutz, straight from WooCommerce."
-msgstr "Ξεχωριστό πρόσθετο που διαχειρίζεται επιπλέον την παραγγελία στο Skroutz, απευθείας από το WooCommerce."
-
-#: includes/class-codihi-skroutz-free-settings.php:202
-msgid "Learn more about Pro"
-msgstr "Μάθετε περισσότερα για την Pro"
-
-#: includes/class-codihi-skroutz-free-settings.php:220
-msgid "Connection"
-msgstr "Σύνδεση"
-
-#: includes/class-codihi-skroutz-free-settings.php:221
-msgid "Matching"
-msgstr "Αντιστοίχιση"
-
-#: includes/class-codihi-skroutz-free-settings.php:222 includes/class-codihi-skroutz-free-settings.php:289
-msgid "Automation"
-msgstr "Αυτοματισμοί"
-
-#: includes/class-codihi-skroutz-free-settings.php:223
-msgid "Notifications"
-msgstr "Ειδοποιήσεις"
-
-#: includes/class-codihi-skroutz-free-settings.php:224
-msgid "Status Map"
-msgstr "Καταστάσεις"
-
-#: includes/class-codihi-skroutz-free-settings.php:230
-msgid "Connection & Security"
-msgstr "Σύνδεση & Ασφάλεια"
-
-#: includes/class-codihi-skroutz-free-settings.php:233
-msgid "Skroutz API Token"
-msgstr "Skroutz API Token"
-
-#: includes/class-codihi-skroutz-free-settings.php:233
-msgid "The access key (Token) given to you by the Skroutz Merchant Panel to communicate with their API."
-msgstr "Το κλειδί πρόσβασης (Token) που σας δίνει το Skroutz Merchant Panel για την επικοινωνία με το API του."
-
-#: includes/class-codihi-skroutz-free-settings.php:236
-msgid "Paste the API Token you created from the Skroutz panel."
-msgstr "Επικολλήστε το API Token που δημιουργήσατε στο panel του Skroutz."
-
-#: includes/class-codihi-skroutz-free-settings.php:241
-msgid "Webhook Secret (Security)"
-msgstr "Webhook Secret (Ασφάλεια)"
-
-#: includes/class-codihi-skroutz-free-settings.php:241
-msgid "Set a secret code that will protect your Webhook URL from malicious calls. Fill in the same in Skroutz."
-msgstr "Ορίστε έναν μυστικό κωδικό που θα προστατεύει το Webhook URL σας από κακόβουλες κλήσεις. Συμπληρώστε τον ίδιο και στο Skroutz."
-
-#: includes/class-codihi-skroutz-free-settings.php:244
-msgid "Set a random code (e.g. <code>my_secret_123</code>) to protect the Webhook URL."
-msgstr "Ορίστε έναν τυχαίο κωδικό (π.χ. <code>my_secret_123</code>) για να προστατεύσετε το Webhook URL."
-
-#: includes/class-codihi-skroutz-free-settings.php:249
-msgid "Webhook URL"
-msgstr "Webhook URL"
-
-#: includes/class-codihi-skroutz-free-settings.php:252
-msgid "Copy this URL and paste it into the Webhook URL field inside the Skroutz Merchant Panel. It includes the Webhook Secret, so if you change the secret, save first and copy the URL again."
-msgstr "Αντιγράψτε αυτό το URL και επικολλήστε το στο πεδίο Webhook URL του Skroutz Merchant Panel. Περιέχει το Webhook Secret, οπότε αν αλλάξετε το secret, αποθηκεύστε πρώτα και αντιγράψτε ξανά το URL."
-
-#: includes/class-codihi-skroutz-free-settings.php:260
-msgid "Product Matching"
-msgstr "Αντιστοίχιση προϊόντων"
-
-#: includes/class-codihi-skroutz-free-settings.php:263
-msgid "Unique ID (How products are matched)"
-msgstr "Unique ID (τρόπος αντιστοίχισης προϊόντων)"
-
-#: includes/class-codihi-skroutz-free-settings.php:263
-msgid "Select the field by which the product will be searched in WooCommerce based on the SKU sent by Skroutz."
-msgstr "Επιλέξτε το πεδίο με το οποίο θα αναζητείται το προϊόν στο WooCommerce, με βάση τον κωδικό που στέλνει το Skroutz."
-
-#: includes/class-codihi-skroutz-free-settings.php:266
-msgid "SKU"
-msgstr "SKU"
-
-#: includes/class-codihi-skroutz-free-settings.php:267
-msgid "Product ID"
-msgstr "ID προϊόντος"
-
-#: includes/class-codihi-skroutz-free-settings.php:268
-msgid "Custom Meta Field (e.g. PrestaShop ID)"
-msgstr "Προσαρμοσμένο πεδίο meta (π.χ. ID από PrestaShop)"
-
-#: includes/class-codihi-skroutz-free-settings.php:269
-msgid "Smart Match"
-msgstr "Έξυπνη ταυτοποίηση (Smart Match)"
-
-#: includes/class-codihi-skroutz-free-settings.php:272
-msgid "<strong>SKU:</strong> Searches exclusively based on the SKU.<br><strong>Product ID:</strong> Searches exclusively based on the internal Post ID.<br><strong>Custom Meta:</strong> Ideal for Migrations (e.g. search based on PrestaShop ID).<br><strong>Smart Match:</strong> Searches sequentially in Custom Meta, SKU, Product ID, EAN and MPN (the safest choice if the XML changes)."
-msgstr "<strong>SKU:</strong> Αναζήτηση αποκλειστικά με βάση το SKU.<br><strong>ID προϊόντος:</strong> Αναζήτηση αποκλειστικά με βάση το εσωτερικό Post ID.<br><strong>Custom Meta:</strong> Ιδανικό για μεταφορά από άλλη πλατφόρμα (π.χ. αναζήτηση με το ID του PrestaShop).<br><strong>Smart Match:</strong> Αναζήτηση διαδοχικά σε Custom Meta, SKU, ID προϊόντος, EAN και MPN (η πιο ασφαλής επιλογή αν αλλάξει το XML)."
-
-#: includes/class-codihi-skroutz-free-settings.php:278
-msgid "Custom Meta Key Name"
-msgstr "Όνομα κλειδιού Custom Meta"
-
-#: includes/class-codihi-skroutz-free-settings.php:278
-msgid "If you selected Custom Meta Field above, fill in the meta key name here (e.g. _my_custom_sku)."
-msgstr "Αν επιλέξατε «Προσαρμοσμένο πεδίο meta» παραπάνω, συμπληρώστε εδώ το όνομα του κλειδιού (π.χ. _my_custom_sku)."
-
-#: includes/class-codihi-skroutz-free-settings.php:281
-msgid "Fill this in only if you selected <strong>\"Custom Meta Field\"</strong> above (e.g. <code>_prestashop_id</code>)."
-msgstr "Συμπληρώστε το μόνο αν επιλέξατε <strong>«Προσαρμοσμένο πεδίο meta»</strong> παραπάνω (π.χ. <code>_prestashop_id</code>)."
-
-#: includes/class-codihi-skroutz-free-settings.php:292
-msgid "Auto Complete"
-msgstr "Αυτόματη ολοκλήρωση"
-
-#: includes/class-codihi-skroutz-free-settings.php:292
-msgid "If selected, the order will be set to Completed instead of the default status."
-msgstr "Αν είναι επιλεγμένο, η παραγγελία θα γίνεται «Ολοκληρωμένη» αντί για την προεπιλεγμένη κατάσταση."
-
-#: includes/class-codihi-skroutz-free-settings.php:296
-msgid "Enable auto complete"
-msgstr "Ενεργοποίηση αυτόματης ολοκλήρωσης"
-
-#: includes/class-codihi-skroutz-free-settings.php:298
-msgid "Automatically change order status to \"Completed\" once Skroutz reports it as delivered."
-msgstr "Αλλάζει αυτόματα την κατάσταση της παραγγελίας σε «Ολοκληρωμένη» μόλις το Skroutz τη δηλώσει παραδομένη."
-
-#: includes/class-codihi-skroutz-free-settings.php:305
-msgid "Notifications & Logging"
-msgstr "Ειδοποιήσεις & Καταγραφή"
-
-#: includes/class-codihi-skroutz-free-settings.php:308
-msgid "Email Notification"
-msgstr "Ειδοποίηση με email"
-
-#: includes/class-codihi-skroutz-free-settings.php:308
-msgid "Sends an automated email to the administrator every time a new Skroutz order comes in."
-msgstr "Στέλνει αυτόματο email στον διαχειριστή κάθε φορά που έρχεται νέα παραγγελία Skroutz."
-
-#: includes/class-codihi-skroutz-free-settings.php:312
-msgid "Enable notification"
-msgstr "Ενεργοποίηση ειδοποίησης"
-
-#: includes/class-codihi-skroutz-free-settings.php:315
-msgid "Recipient Email:"
-msgstr "Email παραλήπτη:"
-
-#. translators: %s: default WordPress admin email address
-#: includes/class-codihi-skroutz-free-settings.php:319
-msgid "Leave blank to send to the default email (<code>%s</code>)."
-msgstr "Αφήστε το κενό για αποστολή στο προεπιλεγμένο email (<code>%s</code>)."
-
-#: includes/class-codihi-skroutz-free-settings.php:325
-msgid "Logging"
-msgstr "Καταγραφή"
-
-#: includes/class-codihi-skroutz-free-settings.php:325
-msgid "Saves error data in WooCommerce log (Logs -> smart-cart) for troubleshooting."
-msgstr "Αποθηκεύει δεδομένα σφαλμάτων στο log του WooCommerce (Logs -> smart-cart) για τη διάγνωση προβλημάτων."
-
-#: includes/class-codihi-skroutz-free-settings.php:329
-msgid "Enable logging"
-msgstr "Ενεργοποίηση καταγραφής"
-
-#: includes/class-codihi-skroutz-free-settings.php:331
-msgid "Calls will be logged in <code>smart-cart.log</code>."
-msgstr "Οι κλήσεις θα καταγράφονται στο <code>smart-cart.log</code>."
-
-#: includes/class-codihi-skroutz-free-settings.php:338
-msgid "Status Mapping"
-msgstr "Αντιστοίχιση καταστάσεων"
-
-#: includes/class-codihi-skroutz-free-settings.php:339
-msgid "Select which WooCommerce Order Status will automatically apply at each step of the Skroutz order."
-msgstr "Επιλέξτε ποια κατάσταση παραγγελίας του WooCommerce θα εφαρμόζεται αυτόματα σε κάθε βήμα της παραγγελίας Skroutz."
-
-#: includes/class-codihi-skroutz-free-settings.php:345
-msgid "NEW / PLACED"
-msgstr "ΝΕΑ / ΚΑΤΑΧΩΡΗΜΕΝΗ"
-
-#: includes/class-codihi-skroutz-free-settings.php:346
-msgid "ACCEPTED"
-msgstr "ΑΠΟΔΕΚΤΗ"
-
-#: includes/class-codihi-skroutz-free-settings.php:347
-msgid "READY (For Courier)"
-msgstr "ΕΤΟΙΜΗ (για courier)"
-
-#: includes/class-codihi-skroutz-free-settings.php:348
-msgid "DISPATCHED (With Courier)"
-msgstr "ΑΠΕΣΤΑΛΗ (στο courier)"
-
-#: includes/class-codihi-skroutz-free-settings.php:349
-msgid "DELIVERED"
-msgstr "ΠΑΡΑΔΟΘΗΚΕ"
-
-#: includes/class-codihi-skroutz-free-settings.php:350
-msgid "REJECTED (By Us)"
-msgstr "ΑΠΟΡΡΙΦΘΗΚΕ (από εμάς)"
-
-#: includes/class-codihi-skroutz-free-settings.php:351
-msgid "CANCELED (By Customer/Skroutz)"
-msgstr "ΑΚΥΡΩΘΗΚΕ (από πελάτη/Skroutz)"
-
-#: includes/class-codihi-skroutz-free-settings.php:352
-msgid "EXPIRED (Not accepted in time)"
-msgstr "ΕΛΗΞΕ (δεν έγινε αποδεκτή εγκαίρως)"
-
-#: includes/class-codihi-skroutz-free-settings.php:371
-msgid "No Change (Ignore)"
-msgstr "Καμία αλλαγή (αγνόηση)"
-
-#: includes/class-codihi-skroutz-free-webhook.php:29
-msgid "Webhook secret is not configured. Please set it in the plugin settings before enabling the webhook."
-msgstr "Δεν έχει οριστεί Webhook Secret. Ορίστε το στις ρυθμίσεις του πρόσθετου πριν ενεργοποιήσετε το webhook."
-
-#: includes/class-codihi-skroutz-free-webhook.php:34
-msgid "Invalid or missing webhook token."
-msgstr "Μη έγκυρο ή κενό token webhook."
-
-#: includes/class-codihi-skroutz-free-webhook.php:49
-msgid "Invalid payload received."
-msgstr "Ελήφθησαν μη έγκυρα δεδομένα."
-
-#: includes/class-codihi-skroutz-free-webhook.php:79
-msgid "Missing order details and API fetch failed."
-msgstr "Λείπουν στοιχεία της παραγγελίας και η λήψη από το API απέτυχε."
-
-#: includes/class-codihi-skroutz-free-webhook.php:88
-msgid "Failed to create order"
-msgstr "Η δημιουργία της παραγγελίας απέτυχε"
-
-#. translators: %s: Region name
-#: includes/class-codihi-skroutz-free-webhook.php:203 includes/class-codihi-skroutz-free-webhook.php:242
-msgid "Region (from Skroutz): %s"
-msgstr "Περιοχή (από Skroutz): %s"
-
-#. translators: %s: Customer comments
-#: includes/class-codihi-skroutz-free-webhook.php:224 includes/class-codihi-skroutz-free-webhook.php:263
-msgid "Customer Comments (Skroutz): %s"
-msgstr "Σχόλια πελάτη (Skroutz): %s"
-
-#. translators: %s: Product SKU or ID
-#: includes/class-codihi-skroutz-free-webhook.php:294
-msgid "Unknown Product (SKU: %s)"
-msgstr "Άγνωστο προϊόν (SKU: %s)"
-
-#: includes/class-codihi-skroutz-free-webhook.php:306
-msgid "Skroutz Commission"
-msgstr "Προμήθεια Skroutz"
-
-#: includes/class-codihi-skroutz-free-webhook.php:314
-msgid "Other Skroutz Fees"
-msgstr "Λοιπές χρεώσεις Skroutz"
-
-#. translators: %s: Skroutz order code
-#: includes/class-codihi-skroutz-free-webhook.php:335
-msgid "New Skroutz Order: %s"
-msgstr "Νέα παραγγελία Skroutz: %s"
-
-#. translators: 1: Skroutz order code, 2: Order edit URL
-#: includes/class-codihi-skroutz-free-webhook.php:339
-msgid ""
-"Hello,\n"
-"\n"
-"A new order was just imported from Skroutz (Code: %1$s) to your store!\n"
-"\n"
-"You can view it directly here:\n"
-"%2$s"
-msgstr ""
-"Γεια σας,\n"
-"\n"
-"Μια νέα παραγγελία μόλις εισήχθη από το Skroutz (Κωδικός: %1$s) στο κατάστημά σας!\n"
-"\n"
-"Μπορείτε να τη δείτε απευθείας εδώ:\n"
-"%2$s"
-
-#: includes/class-codihi-skroutz-free-webhook.php:450
-msgid "Order delivered. Automatic completion based on settings."
-msgstr "Η παραγγελία παραδόθηκε. Αυτόματη ολοκλήρωση βάσει ρυθμίσεων."
-
-#: includes/class-codihi-skroutz-free-webhook.php:472 includes/class-codihi-skroutz-free-webhook.php:474
-msgid "Imported from Skroutz API (Default fallback)."
-msgstr "Εισαγωγή από το Skroutz API (προεπιλογή)."
-
-#. translators: %s: Skroutz order state
-#: includes/class-codihi-skroutz-free-webhook.php:492
-msgid "Automatic state change from Skroutz (State: %s)."
-msgstr "Αυτόματη αλλαγή κατάστασης από το Skroutz (Κατάσταση: %s)."
-
-#: includes/class-codihi-skroutz-free-webhook.php:494
-msgid "Imported from Skroutz API."
-msgstr "Εισαγωγή από το Skroutz API."
-
-#: includes/class-codihi-skroutz-free-webhook.php
-msgid "This order is being processed right now. Please retry shortly."
-msgstr "Αυτή η παραγγελία επεξεργάζεται αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο."
-
-#: includes/class-codihi-skroutz-free-webhook.php
-#. translators: 1: Skroutz document type, 2: company name, 3: VAT number, 4: tax office
-msgid "Skroutz invoice request (%1$s): company %2$s, VAT number %3$s, tax office %4$s."
-msgstr "Αίτημα τιμολογίου από το Skroutz (%1$s): εταιρεία %2$s, ΑΦΜ %3$s, ΔΟΥ %4$s."
-
-#: includes/class-codihi-skroutz-free-webhook.php
-msgid "VAT exclusion was requested for this order."
-msgstr "Για αυτή την παραγγελία ζητήθηκε εξαίρεση ΦΠΑ."
-
-#: includes/class-codihi-skroutz-free-webhook.php
-msgid "This is an EU cross-border B2B order (VIES). Skroutz does not send a billing country, so the delivery country was used (Greece if none was sent). Please check it before issuing the invoice."
-msgstr "Πρόκειται για διασυνοριακή B2B παραγγελία εντός ΕΕ (VIES). Το Skroutz δεν στέλνει χώρα τιμολόγησης, οπότε χρησιμοποιήθηκε η χώρα παράδοσης (Ελλάδα αν δεν στάλθηκε καμία). Ελέγξτε την πριν εκδώσετε το τιμολόγιο."
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Receipt"
-msgstr "Απόδειξη"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Invoice"
-msgstr "Τιμολόγιο"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Invoice (VAT exempt, article 39a)"
-msgstr "Τιμολόγιο (εξαίρεση ΦΠΑ, άρθρο 39α)"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Invoice (EU cross-border, VIES)"
-msgstr "Τιμολόγιο (διασυνοριακό ΕΕ, VIES)"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Document:"
-msgstr "Παραστατικό:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Company:"
-msgstr "Εταιρεία:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "VAT number:"
-msgstr "ΑΦΜ:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Tax office:"
-msgstr "ΔΟΥ:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Activity:"
-msgstr "Επάγγελμα:"
-
-#: includes/class-codihi-skroutz-free-webhook.php
-msgid "Skroutz Marketplace shipping"
-msgstr "Μεταφορικά Skroutz Marketplace"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Courier:"
-msgstr "Courier:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Tracking:"
-msgstr "Tracking:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Parcels:"
-msgstr "Δέματα:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Open courier voucher"
-msgstr "Άνοιγμα voucher courier"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Dispatch until:"
-msgstr "Αποστολή έως:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Accept before:"
-msgstr "Αποδοχή πριν:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Payment:"
-msgstr "Πληρωμή:"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "not paid yet"
-msgstr "δεν έχει πληρωθεί ακόμα"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Card"
-msgstr "Κάρτα"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Cash on delivery"
-msgstr "Αντικαταβολή"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Loan"
-msgstr "Δάνειο"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Bank transfer"
-msgstr "Τραπεζική κατάθεση"
-
-#: includes/class-codihi-skroutz-free-admin.php
-msgid "Wallet"
-msgstr "Wallet"
-
-#: includes/class-codihi-skroutz-free-settings.php
-msgid "You are not allowed to do this."
-msgstr "Δεν έχετε δικαίωμα για αυτή την ενέργεια."
-
-#: includes/class-codihi-skroutz-free-settings.php
-msgid "Generate new secret"
-msgstr "Δημιουργία νέου μυστικού"
-
-#: includes/class-codihi-skroutz-free-settings.php
-msgid "Generate a new Webhook Secret? The current Webhook URL stops working immediately, so you must paste the new one into the Skroutz Merchants Panel."
-msgstr "Να δημιουργηθεί νέο Webhook Secret; Το τρέχον Webhook URL σταματά να δουλεύει αμέσως, οπότε πρέπει να επικολλήσετε το νέο στο Skroutz Merchants Panel."
-
-#: includes/class-codihi-skroutz-free-settings.php
-msgid "A new Webhook Secret was generated. Copy the Webhook URL below into the Skroutz Merchants Panel now, because the old URL no longer works."
-msgstr "Δημιουργήθηκε νέο Webhook Secret. Αντιγράψτε τώρα το Webhook URL παρακάτω στο Skroutz Merchants Panel, γιατί το παλιό URL δεν δουλεύει πια."
-
-#: includes/class-codihi-skroutz-free-settings.php
 msgid "Skroutz sends amounts that already include VAT, but WooCommerce is set to prices entered WITHOUT tax. It therefore adds VAT on top of every Skroutz amount and the order totals come out higher than what Skroutz reports. In WooCommerce → Settings → Tax, set \"Prices entered with tax\" to \"Yes, I will enter prices inclusive of tax\" (this changes how prices are entered for the whole store)."
 msgstr "Το Skroutz στέλνει ποσά που ήδη περιλαμβάνουν ΦΠΑ, αλλά το WooCommerce έχει ρυθμιστεί σε τιμές που εισάγονται ΧΩΡΙΣ φόρο. Έτσι προσθέτει ΦΠΑ πάνω σε κάθε ποσό του Skroutz και τα σύνολα των παραγγελιών βγαίνουν μεγαλύτερα από όσα αναφέρει το Skroutz. Στο WooCommerce → Ρυθμίσεις → Φόροι ορίστε το «Prices entered with tax» σε «Ναι, θα εισάγω τιμές με φόρο» (αυτό αλλάζει τον τρόπο εισαγωγής τιμών σε όλο το κατάστημα)."
 
-#: includes/class-codihi-skroutz-free-settings.php
-msgid "Open the tax settings"
-msgstr "Άνοιγμα των ρυθμίσεων φόρων"
+msgid "Smart Match"
+msgstr "Έξυπνη ταυτοποίηση (Smart Match)"
+
+msgid "Status Map"
+msgstr "Καταστάσεις"
+
+msgid "Status Mapping"
+msgstr "Αντιστοίχιση καταστάσεων"
+
+msgid "Status:"
+msgstr "Κατάσταση:"
+
+msgid "Store pickup"
+msgstr "Παραλαβή από κατάστημα"
+
+msgid "Tax office:"
+msgstr "ΔΟΥ:"
+
+msgid "The Pro version is already active on your store, so this Free version is not needed and has been put on hold."
+msgstr "Η Pro έκδοση είναι ήδη ενεργή στο κατάστημά σας, οπότε αυτή η Free έκδοση δεν χρειάζεται και έχει τεθεί σε αναμονή."
+
+msgid "The access key (Token) given to you by the Skroutz Merchant Panel to communicate with their API."
+msgstr "Το κλειδί πρόσβασης (Token) που σας δίνει το Skroutz Merchant Panel για την επικοινωνία με το API του."
+
+msgid "This is an EU cross-border B2B order (VIES). Skroutz does not send a billing country, so the delivery country was used (Greece if none was sent). Please check it before issuing the invoice."
+msgstr "Πρόκειται για διασυνοριακή B2B παραγγελία εντός ΕΕ (VIES). Το Skroutz δεν στέλνει χώρα τιμολόγησης, οπότε χρησιμοποιήθηκε η χώρα παράδοσης (Ελλάδα αν δεν στάλθηκε καμία). Ελέγξτε την πριν εκδώσετε το τιμολόγιο."
+
+msgid "This order did not come from Skroutz."
+msgstr "Αυτή η παραγγελία δεν προέρχεται από το Skroutz."
+
+msgid "This order is being processed right now. Please retry shortly."
+msgstr "Αυτή η παραγγελία επεξεργάζεται αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο."
+
+msgid "Tracking:"
+msgstr "Tracking:"
+
+msgid "Unique ID (How products are matched)"
+msgstr "Unique ID (τρόπος αντιστοίχισης προϊόντων)"
+
+msgid "Unknown Product (SKU: %s)"
+msgstr "Άγνωστο προϊόν (SKU: %s)"
+
+msgid "User Manual (Instructions)"
+msgstr "Εγχειρίδιο χρήσης (Οδηγίες)"
+
+msgid "VAT exclusion was requested for this order."
+msgstr "Για αυτή την παραγγελία ζητήθηκε εξαίρεση ΦΠΑ."
+
+msgid "VAT number:"
+msgstr "ΑΦΜ:"
+
+msgid "Vouchers on the thermal printer and order sheets on the normal printer, printed by themselves as soon as they are ready (by the Codihi Print Agent, with no browser open)."
+msgstr "Vouchers στον θερμικό εκτυπωτή και δελτία παραγγελίας στον κανονικό, που τυπώνονται μόνα τους μόλις είναι έτοιμα (με το Codihi Print Agent, χωρίς ανοιχτό browser)."
+
+msgid "Wallet"
+msgstr "Wallet"
+
+msgid "Webhook Secret (Security)"
+msgstr "Webhook Secret (Ασφάλεια)"
+
+msgid "Webhook Secret cannot be empty — it protects your webhook from unauthenticated calls. Your previous secret was kept unchanged."
+msgstr "Το Webhook Secret δεν μπορεί να μείνει κενό, γιατί προστατεύει το webhook σας από μη εξουσιοδοτημένες κλήσεις. Κρατήθηκε το προηγούμενο secret."
+
+msgid "Webhook URL"
+msgstr "Webhook URL"
+
+msgid "Webhook secret is not configured. Please set it in the plugin settings before enabling the webhook."
+msgstr "Δεν έχει οριστεί Webhook Secret. Ορίστε το στις ρυθμίσεις του πρόσθετου πριν ενεργοποιήσετε το webhook."
+
+msgid "You are not allowed to do this."
+msgstr "Δεν έχετε δικαίωμα για αυτή την ενέργεια."
+
+msgid "not paid yet"
+msgstr "δεν έχει πληρωθεί ακόμα"
+
+msgid "the Skroutz API responded with HTTP %s"
+msgstr "το Skroutz API απάντησε με HTTP %s"
+
+msgid "unknown error while communicating with the Skroutz API"
+msgstr "άγνωστο σφάλμα κατά την επικοινωνία με το Skroutz API"
