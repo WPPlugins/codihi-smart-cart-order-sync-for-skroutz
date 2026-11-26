@@ -418,6 +418,10 @@ class Codihi_Skroutz_Free_Settings {
 
                 <?php submit_button(); ?>
                 </form>
+                <?php
+                // Extension point at the end of the Settings tab (other Codihi add-ons can print a card here).
+                do_action( 'codihi_skroutz_free_settings_page_end' );
+                ?>
             <?php elseif ( $active_tab == 'manual' ) :
                 // Greek for Greek-speaking admins, English for everyone else; the switch below overrides it.
                 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only language switch on a capability-gated page.

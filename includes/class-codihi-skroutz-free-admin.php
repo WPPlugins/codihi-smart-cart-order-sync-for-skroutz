@@ -26,6 +26,19 @@ class Codihi_Skroutz_Free_Admin {
         add_action( 'woocommerce_order_list_table_restrict_manage_orders', array( __CLASS__, 'add_skroutz_filter' ) );
         add_action( 'pre_get_posts', array( __CLASS__, 'handle_skroutz_filter' ) );
         add_filter( 'woocommerce_order_list_table_prepare_items_query_args', array( __CLASS__, 'handle_hpos_list_table_filter' ) );
+
+        // Order items: the plugin's own bookkeeping meta stays out of sight.
+        add_filter( 'woocommerce_hidden_order_itemmeta', array( __CLASS__, 'hide_item_meta' ) );
+    }
+
+    /**
+     * Internal line meta (Skroutz line id, the Skroutz price with VAT) is not shown under the order items.
+     *
+     * @param string[] $keys Hidden meta keys.
+     * @return string[]
+     */
+    public static function hide_item_meta( $keys ) {
+        return array_merge( (array) $keys, array( '_skroutz_line_item_id', Codihi_Skroutz_Free_Webhook::GROSS_META ) );
     }
 
     /**

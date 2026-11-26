@@ -3,7 +3,7 @@
  * Plugin Name: Codihi Smart Cart Order Sync for Skroutz
  * Plugin URI: https://codihi.com/product/codihi-smart-cart-order-sync-for-skroutz/
  * Description: Connect WooCommerce with Skroutz Smart Cart (Orders API).
- * Version: 1.1.20
+ * Version: 1.1.22
  * Author: Codihi
  * Author URI: https://codihi.com
  * Text Domain: codihi-smart-cart-order-sync-for-skroutz
@@ -55,7 +55,7 @@ if ( codihi_skroutz_free_pro_active() ) {
     add_action( 'admin_notices', 'codihi_skroutz_free_premium_conflict_notice' );
 } else {
 
-define( 'CODIHI_SKROUTZ_FREE_VERSION', '1.1.20' );
+define( 'CODIHI_SKROUTZ_FREE_VERSION', '1.1.22' );
 define( 'CODIHI_SKROUTZ_FREE_FILE', __FILE__ );
 define( 'CODIHI_SKROUTZ_FREE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CODIHI_SKROUTZ_FREE_URL', plugin_dir_url( __FILE__ ) );
@@ -92,7 +92,7 @@ function codihi_skroutz_free_init() {
     require_once CODIHI_SKROUTZ_FREE_DIR . 'includes/class-codihi-skroutz-free-api.php';
     require_once CODIHI_SKROUTZ_FREE_DIR . 'includes/class-codihi-skroutz-free-webhook.php';
     require_once CODIHI_SKROUTZ_FREE_DIR . 'includes/class-codihi-skroutz-free-admin.php';
-    
+
     // Initialize
     Codihi_Skroutz_Free_Settings::init();
     Codihi_Skroutz_Free_Webhook::init();

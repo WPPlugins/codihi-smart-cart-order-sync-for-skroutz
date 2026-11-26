@@ -3,7 +3,7 @@ Contributors: panosrekou
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.20
+Stable tag: 1.1.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: skroutz, woocommerce, marketplace, orders, webhook
@@ -186,6 +186,12 @@ When an administrator opens the "Codihi Plugins" overview page in wp-admin, the 
 This service is provided by Codihi: [Terms of Use](https://codihi.com/terms-and-conditions/), [Privacy Policy](https://codihi.com/privacy-policy/).
 
 == Changelog ==
+
+= 1.1.22 =
+* Internal: the source is now shared with the copy sold on codihi.com. Nothing changes in how the plugin works.
+
+= 1.1.21 =
+* Fixed: the order items of a Skroutz order showed the plugin's internal fields (`_skroutz_line_item_id`, `_skroutz_price_incl_tax`) under each line. They are now hidden, as in the Premium version.
 
 = 1.1.20 =
 * Changed: the readme now links to the Premium version's page where it mentions it. No code changes; this release also brings the 1.1.19 fixes below, which were not released on their own.
