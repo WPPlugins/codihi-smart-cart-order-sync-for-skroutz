@@ -188,7 +188,7 @@ This service is provided by Codihi: [Terms of Use](https://codihi.com/terms-and-
 == Changelog ==
 
 = 1.1.22 =
-* Internal: the source is now shared with the copy sold on codihi.com. Nothing changes in how the plugin works.
+* Internal: the source is now shared with the free copy distributed on codihi.com. Nothing changes in how the plugin works.
 
 = 1.1.21 =
 * Fixed: the order items of a Skroutz order showed the plugin's internal fields (`_skroutz_line_item_id`, `_skroutz_price_incl_tax`) under each line. They are now hidden, as in the Premium version.
