@@ -3,7 +3,7 @@
  * Plugin Name: Codihi Smart Cart Order Sync for Skroutz
  * Plugin URI: https://codihi.com/product/codihi-smart-cart-order-sync-for-skroutz/
  * Description: Connect WooCommerce with Skroutz Smart Cart (Orders API).
- * Version: 1.1.18
+ * Version: 1.1.20
  * Author: Codihi
  * Author URI: https://codihi.com
  * Text Domain: codihi-smart-cart-order-sync-for-skroutz
@@ -55,7 +55,7 @@ if ( codihi_skroutz_free_pro_active() ) {
     add_action( 'admin_notices', 'codihi_skroutz_free_premium_conflict_notice' );
 } else {
 
-define( 'CODIHI_SKROUTZ_FREE_VERSION', '1.1.18' );
+define( 'CODIHI_SKROUTZ_FREE_VERSION', '1.1.20' );
 define( 'CODIHI_SKROUTZ_FREE_FILE', __FILE__ );
 define( 'CODIHI_SKROUTZ_FREE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CODIHI_SKROUTZ_FREE_URL', plugin_dir_url( __FILE__ ) );

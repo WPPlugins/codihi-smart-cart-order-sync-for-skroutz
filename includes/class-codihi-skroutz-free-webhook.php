@@ -238,6 +238,10 @@ class Codihi_Skroutz_Free_Webhook {
         if ( Codihi_Skroutz_Free_Api::ok( $api_response ) && ! empty( $api_response['data']['order'] ) ) {
             $order_data = $api_response['data']['order'];
             Codihi_Skroutz_Free_Logger::log( "Fetched full order data for {$skroutz_code} from API." );
+            // 1.1.20: the full data carries the pickup window that the webhook payload may lack.
+            if ( 'new' === $state ) {
+                $state = self::normalize_state( $order_data['state'] ?? 'open', $order_data );
+            }
         } else {
             if ( empty( $order_data['line_items'] ) ) {
                 Codihi_Skroutz_Free_Logger::log( "Failed to fetch full order details for {$skroutz_code} from API and webhook payload is missing line items.", 'error' );
@@ -689,6 +693,27 @@ class Codihi_Skroutz_Free_Webhook {
     }
 
     /**
+     * The VAT rate (%) WooCommerce applied to a line: the sum of the rates of its taxes, 0 when unknown
+     * (split_skroutz_gross_lines() then falls back to the VAT amount).
+     *
+     * @param WC_Order_Item $item Product or shipping line, after calculate_totals().
+     * @return float
+     */
+    private static function line_tax_rate( $item ) {
+        if ( ! is_callable( array( $item, 'get_taxes' ) ) || ! is_callable( array( 'WC_Tax', 'get_rate_percent_value' ) ) ) {
+            return 0.0;
+        }
+        $taxes = $item->get_taxes();
+        $rate  = 0.0;
+        foreach ( (array) ( $taxes['total'] ?? array() ) as $rate_id => $amount ) {
+            if ( is_numeric( $amount ) && (float) $amount > 0 ) {
+                $rate += (float) WC_Tax::get_rate_percent_value( $rate_id );
+            }
+        }
+        return $rate;
+    }
+
+    /**
      * Skroutz amounts are final prices with VAT included, but WooCommerce keeps an order line
      * without its VAT and always calculates the VAT ON TOP of it (whatever "Prices entered with tax"
      * says), so 88,90 € became 88,90 € + 24 %. Right after the first calculation, each line this plugin
@@ -712,8 +737,11 @@ class Codihi_Skroutz_Free_Webhook {
             if ( $gross <= 0 || $tax <= 0 ) {
                 continue; // No VAT on this line (taxes off, zero rate, not taxable): it stays as it is.
             }
-            // Not rounded: net + VAT must add up to the Skroutz amount to the cent.
-            $factor = 1 + $tax / $gross;
+            // From the VAT rate itself, not from the VAT amount WooCommerce rounded to the cent: 0,99 € × 3 at
+            // 24 % gave a net a cent short, so 3 × 0,99 + 2,90 came to 5,88 €. Not rounded: net + VAT must add
+            // up to the Skroutz amount to the cent.
+            $rate   = self::line_tax_rate( $item );
+            $factor = $rate > 0 ? 1 + $rate / 100 : 1 + $tax / $gross;
             $item->set_total( $gross / $factor );
             if ( is_callable( array( $item, 'set_subtotal' ) ) ) {
                 $item->set_subtotal( (float) $item->get_subtotal() / $factor );
@@ -764,6 +792,12 @@ class Codihi_Skroutz_Free_Webhook {
 
         if ( $state === 'open' ) {
             $state = 'new';
+        }
+
+        // 1.1.20: Skroutz Last Mile keeps the state 'open' after the merchant accepts; the acceptance
+        // shows only as the chosen pickup window, so such an order stayed "new" in WooCommerce.
+        if ( $state === 'new' && ! empty( $order_data['accept_options'] ) && is_array( $order_data['accept_options'] ) && ! empty( $order_data['accept_options']['pickup_window'] ) ) {
+            $state = 'accepted';
         }
 
         // For Skroutz Last Mile, the API state remains 'accepted' even when marked as ready

@@ -1,14 +1,14 @@
 === Codihi Smart Cart Order Sync for Skroutz ===
 Contributors: panosrekou
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.18
+Stable tag: 1.1.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: skroutz, woocommerce, marketplace, orders, webhook
 
-Connect WooCommerce with Skroutz Smart Cart (Orders API): instant order import and webhook automation for Greek e-commerce.
+Unofficial order sync for Skroutz: Skroutz Smart Cart orders arrive in WooCommerce automatically, with stock, fees and invoice details.
 
 == Description ==
 
@@ -17,6 +17,7 @@ Connect WooCommerce with Skroutz Smart Cart (Orders API): instant order import a
 The plugin adds a secure webhook endpoint to your site. Skroutz calls it whenever one of your Smart Cart orders is created or changes state, and the plugin creates or updates the matching WooCommerce order.
 
 This plugin allows merchants to:
+
 * Automatically receive new Skroutz orders into WooCommerce through the Skroutz order webhook (customer, address, line items, Skroutz commission and fees).
 * Match Skroutz line items to your WooCommerce products by SKU, Product ID, a custom meta field, or a "Smart Match" (custom meta, SKU, ID, EAN, MPN in turn).
 * Have WooCommerce reduce the ordered items' stock as soon as a Skroutz order arrives, and restore it automatically if the order is rejected or cancelled — using WooCommerce's own built-in stock management. Stock levels are not sent back to Skroutz.
@@ -26,11 +27,12 @@ This plugin allows merchants to:
 * Receive an email for every new Skroutz order, see Skroutz details (code, state, Skroutz Plus, express, pickup point) on the order screen, and filter the order list to Skroutz orders.
 
 **Why choose this plugin:**
+
 1. **Lightweight:** one webhook endpoint and one API request per webhook, no background jobs.
 2. **Security-conscious:** the webhook is protected by a secret token; built following WordPress coding standards (prepared SQL statements, nonces, output escaping).
 3. **No bundled libraries:** no third-party libraries or tracking scripts.
 
-*(Upgrade to the Premium version for one-click Courier Vouchers generation, automatic invoice uploading to Skroutz, and full Skroutz Last Mile integration.)*
+*(The [Premium version](https://codihi.com/product/codihi-skroutz-smart-cart-api/) adds one-click courier voucher generation, automatic invoice upload to Skroutz and the full Skroutz Last Mile integration.)*
 
 **Documentation:** [step-by-step setup guide](https://codihi.com/guide-skroutz-smart-cart/) and [what to check when orders are not arriving](https://codihi.com/skroutz-smart-cart-orders-not-arriving/).
 
@@ -48,7 +50,7 @@ This plugin allows merchants to:
 * Ασφάλεια: το webhook προστατεύεται με μυστικό κωδικό, και το plugin δεν περιέχει εξωτερικές βιβλιοθήκες ή εργαλεία παρακολούθησης.
 * Διεπαφή και ενσωματωμένο εγχειρίδιο στα ελληνικά, συμβατότητα με HPOS.
 
-**Γρήγορη εκκίνηση:** Codihi Plugins → Skroutz Orders → Connection & Security. Επικολλήστε το API Token από το Skroutz Merchants Panel (ενότητα API), αντιγράψτε το Webhook URL και βάλτε το στο πεδίο Webhook URL του Merchants Panel. Η αποδοχή/απόρριψη των παραγγελιών και τα vouchers γίνονται από το Merchants Panel. Η Premium έκδοση προσθέτει δημιουργία vouchers, αυτόματη αποστολή παραστατικών και πλήρη ενσωμάτωση Skroutz Last Mile.
+**Γρήγορη εκκίνηση:** Codihi Plugins → Skroutz Orders → Connection & Security. Επικολλήστε το API Token από το Skroutz Merchants Panel (ενότητα API), αντιγράψτε το Webhook URL και βάλτε το στο πεδίο Webhook URL του Merchants Panel. Η αποδοχή/απόρριψη των παραγγελιών και τα vouchers γίνονται από το Merchants Panel. Η [Premium έκδοση](https://codihi.com/el/product/codihi-skroutz-smart-cart-api/) προσθέτει δημιουργία vouchers, αυτόματη αποστολή παραστατικών και πλήρη ενσωμάτωση Skroutz Last Mile.
 
 **Οδηγοί στα ελληνικά:** [ρύθμιση βήμα βήμα](https://codihi.com/el/guide-skroutz-smart-cart/) και [τι ελέγχετε όταν δεν έρχονται παραγγελίες](https://codihi.com/el/skroutz-smart-cart-orders-not-arriving/).
 
@@ -138,7 +140,7 @@ A longer checklist, with what each HTTP error code means, is in the article [Skr
 Enable logging in the plugin settings. Entries are written with the WooCommerce logger and are visible under WooCommerce → Status → Logs (source: "smart-cart"). Leave logging off when you don't need it.
 
 = Does the plugin accept or reject orders on Skroutz, create vouchers or send stock to Skroutz? =
-No. The Free version only reads orders: you accept or reject them, print vouchers and update your product feed from the Skroutz Merchants Panel. Voucher generation, automatic invoice upload and the full Last Mile integration are part of the Premium version.
+No. The Free version only reads orders: you accept or reject them, print vouchers and update your product feed from the Skroutz Merchants Panel. Voucher generation, automatic invoice upload and the full Last Mile integration are part of the [Premium version](https://codihi.com/product/codihi-skroutz-smart-cart-api/).
 
 = Is it compatible with HPOS (High-Performance Order Storage)? =
 Yes. The plugin declares compatibility and uses only the WooCommerce order API, so it works with both the classic and the new order tables.
@@ -184,6 +186,13 @@ When an administrator opens the "Codihi Plugins" overview page in wp-admin, the 
 This service is provided by Codihi: [Terms of Use](https://codihi.com/terms-and-conditions/), [Privacy Policy](https://codihi.com/privacy-policy/).
 
 == Changelog ==
+
+= 1.1.20 =
+* Changed: the readme now links to the Premium version's page where it mentions it. No code changes; this release also brings the 1.1.19 fixes below, which were not released on their own.
+
+= 1.1.19 =
+* Fixed: Skroutz Last Mile orders accepted on Skroutz stayed "new" in WooCommerce: Skroutz keeps their state "open" after acceptance (only the chosen pickup window shows it). "Open + pickup window" now counts as accepted.
+* Fixed: some Skroutz prices came out 1 cent off after the net + VAT split (e.g. 3 x 0,99 € + 2,90 € shipping = 5,88 € instead of 5,87 €). The net price is now worked out from the VAT rate itself, not from the VAT amount WooCommerce had already rounded to the cent.
 
 = 1.1.18 =
 * Fixed: VAT was still added on top of the Skroutz price (e.g. 11,99 € became 11,99 € + 2,88 € VAT). The plugin wrote the Skroutz price on a copy of the order line that WooCommerce hands out, so the order kept the shop's own price, taxed it, and the net + VAT split never ran. It now writes on the order's own line: the Skroutz price (VAT included) is the line's final amount, split into net + VAT, and the order total is what the customer paid.
